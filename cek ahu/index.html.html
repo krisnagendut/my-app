@@ -1,0 +1,2867 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>AHU Daily Inspection Checklist</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            industrial: {
+              900: '#0f172a',
+              800: '#1e293b',
+              700: '#334155',
+              600: '#475569',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom scrollbar & touch optimization */
+    body {
+      -webkit-tap-highlight-color: transparent;
+      background-color: #f1f5f9;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+    .safe-bottom {
+      padding-bottom: env(safe-area-inset-bottom, 16px);
+    }
+    /* Table border styling matching Excel sheet */
+    .excel-table th, .excel-table td {
+      border: 1px solid #94a3b8;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Custom Modal Dialog (Replaces alert/confirm) -->
+  <div id="custom-modal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 transform transition-all">
+      <div class="flex items-center gap-3 mb-3">
+        <div id="modal-icon-bg" class="w-10 h-10 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center shrink-0">
+          <i id="modal-icon" data-lucide="info" class="w-5 h-5"></i>
+        </div>
+        <h3 id="modal-title" class="text-lg font-bold text-slate-900">Konfirmasi</h3>
+      </div>
+      <p id="modal-message" class="text-sm text-slate-600 leading-relaxed mb-6"></p>
+      <div class="flex gap-3 justify-end">
+        <button id="modal-cancel-btn" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">Batal</button>
+        <button id="modal-confirm-btn" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 transition">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SCREEN 1: LOGIN SCREEN ==================== -->
+  <div id="login-screen" class="min-h-screen flex flex-col justify-center items-center p-4 bg-gradient-to-br from-slate-900 via-slate-800 to-blue-950">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-200/80">
+      <!-- Header Banner -->
+      <div class="bg-slate-900 px-6 py-7 text-white relative overflow-hidden">
+        <div class="absolute -right-6 -top-6 w-28 h-28 bg-blue-500/20 rounded-full blur-xl"></div>
+        <div class="flex items-center gap-3 mb-2">
+          <div class="w-11 h-11 bg-blue-600 rounded-xl shadow-lg shadow-blue-600/30 flex items-center justify-center overflow-hidden shrink-0">
+            <img src="img/logo.png" alt="Logo AHU" class="w-full h-full object-contain p-1" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');">
+            <i data-lucide="wind" class="hidden w-6 h-6 text-white"></i>
+          </div>
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-blue-400 block">Facility & Utility Maintenance</span>
+            <h1 class="text-xl font-extrabold tracking-tight">AHU Inspection Log</h1>
+          </div>
+        </div>
+        <p class="text-xs text-slate-300 mt-2">Sistem Checklist Harian Air Handling Unit terintegrasi Google Spreadsheet.</p>
+      </div>
+
+      <div class="p-6 space-y-5">
+        <!-- Quick Field Login Form -->
+        <form id="field-login-form" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Nama User / Checker <span class="text-red-500">*</span></label>
+            <div class="relative">
+              <i data-lucide="user-check" class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input type="text" id="login-checker-name" required placeholder="Contoh: AHMAD" 
+                class="w-full pl-11 pr-4 py-3.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold uppercase text-slate-900 focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none transition">
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">PIN Login <span class="text-red-500">*</span></label>
+            <div class="relative">
+              <i data-lucide="key-round" class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input type="password" id="login-checker-pin" inputmode="numeric" maxlength="8" required placeholder="Masukkan PIN" 
+                class="w-full pl-11 pr-4 py-3.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-mono font-bold tracking-widest text-slate-900 focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none transition">
+            </div>
+          </div>
+
+          <button type="submit" class="w-full py-3.5 px-4 bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-bold rounded-xl shadow-lg shadow-blue-600/25 flex items-center justify-center gap-2 transition text-sm">
+            <span>Masuk ke Aplikasi</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+
+          
+        </form>
+
+        <div class="relative flex py-1 items-center">
+          <div class="flex-grow border-t border-slate-200"></div>
+          <span class="flex-shrink mx-3 text-xs font-semibold text-slate-400 uppercase">Atau Akun Google</span>
+          <div class="flex-grow border-t border-slate-200"></div>
+        </div>
+
+        <!-- Google Sign In Button -->
+        <button id="google-login-btn" type="button" class="w-full py-3 px-4 bg-white hover:bg-slate-50 active:scale-[0.99] text-slate-700 font-semibold border border-slate-300 rounded-xl flex items-center justify-center gap-3 transition text-sm shadow-sm">
+          <svg class="w-5 h-5" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+          </svg>
+          <span>Login dengan Akun Google</span>
+        </button>
+
+        <p class="text-[11px] text-center text-slate-400">
+          Nama Checker akan dikunci otomatis pada setiap lembar data yang dikirim ke Google Spreadsheet.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SCREEN 2: MAIN APPLICATION ==================== -->
+  <div id="app-screen" class="hidden flex-col min-h-screen pb-24">
+    
+    <!-- Top Sticky Header -->
+    <header class="sticky top-0 z-30 bg-slate-900 text-white shadow-md">
+      <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center shrink-0 shadow-inner overflow-hidden">
+            <img src="img/logo.png" alt="Logo AHU" class="w-full h-full object-contain p-0.5" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');">
+            <i data-lucide="wind" class="hidden w-5 h-5 text-white"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-blue-400">Checker:</span>
+              <span id="header-checker-name" class="text-sm font-extrabold truncate text-white">AHMAD</span>
+              <span id="admin-role-badge" class="hidden px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[9px] font-extrabold uppercase tracking-wider">ADMIN</span>
+            </div>
+            <div class="flex items-center gap-2 text-[11px] text-slate-300">
+              <span id="header-checker-id" class="truncate">Teknisi Lapangan</span>
+              <span>•</span>
+              <span id="sheets-status-badge" class="inline-flex items-center gap-1 text-amber-400 font-medium">
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Sheets Belum Diatur
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="admin-access-btn" type="button" title="Buka / Kunci Akses Admin" class="p-2.5 rounded-xl bg-slate-800 hover:bg-amber-500/20 text-slate-300 hover:text-amber-300 border border-slate-700 transition flex items-center gap-1.5 text-xs font-semibold">
+            <i id="admin-lock-icon" data-lucide="shield" class="w-4 h-4"></i>
+            <span id="admin-btn-label" class="hidden sm:inline">Admin</span>
+          </button>
+
+          <button id="logout-btn" title="Ganti User / Logout" class="p-2.5 rounded-xl bg-slate-800 hover:bg-red-600/20 hover:text-red-400 text-slate-300 border border-slate-700 transition flex items-center gap-1.5 text-xs font-semibold">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">Keluar</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-3xl w-full mx-auto px-4 pt-4">
+
+      <!-- ==================== TAB 1: INPUT FORM ==================== -->
+      <section id="tab-form" class="space-y-4">
+        <form id="ahu-inspection-form" class="space-y-4">
+          
+          <!-- Card 1: Identitas Waktu & Unit AHU -->
+          <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-xs">01</span>
+                <h2 class="font-bold text-slate-900 text-sm sm:text-base">Identitas Unit & Waktu Submit</h2>
+              </div>
+              <span class="text-[11px] font-semibold bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-full border border-emerald-200 flex items-center gap-1">
+                <i data-lucide="lock" class="w-3 h-3"></i> Auto-Timestamp
+              </span>
+            </div>
+
+            <!-- Read-only Timestamp Preview -->
+            <div class="grid grid-cols-3 gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200/80">
+              <div>
+                <span class="block text-[10px] font-bold uppercase text-slate-400">Checker</span>
+                <span id="form-checker-preview" class="text-xs sm:text-sm font-extrabold text-slate-800 truncate block">AHMAD</span>
+              </div>
+              <div>
+                <span class="block text-[10px] font-bold uppercase text-slate-400">Date (Auto)</span>
+                <span id="form-date-preview" class="text-xs sm:text-sm font-mono font-bold text-blue-700 block">--/--/----</span>
+              </div>
+              <div>
+                <span class="block text-[10px] font-bold uppercase text-slate-400">Time (Auto)</span>
+                <span id="form-time-preview" class="text-xs sm:text-sm font-mono font-bold text-emerald-700 block">--:--</span>
+              </div>
+            </div>
+
+            <!-- AIR HANDLING UNIT NO. -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="ahu-unit-no" class="block text-xs font-bold uppercase tracking-wider text-slate-700">
+                  Air Handling Unit No. <span class="text-red-500">*</span>
+                </label>
+                <span id="active-zone-label" class="text-[11px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md border border-blue-100">Filter Zona: 2 D</span>
+              </div>
+
+              <!-- 4 Tabs Filter Zona (2 D, 2 E, 2 F, LU) -->
+              <div class="grid grid-cols-4 gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200/80 mb-2.5" id="quick-unit-tabs">
+                <button type="button" data-zone="2 D" class="zone-tab-btn py-2 px-2 rounded-lg text-xs font-extrabold transition flex items-center justify-center gap-1 bg-blue-600 text-white shadow-sm">
+                  <span>2 D</span>
+                  <span class="zone-count text-[10px] px-1.5 py-0.2 rounded-full bg-white/20" data-count-zone="2 D">0</span>
+                </button>
+                <button type="button" data-zone="2 E" class="zone-tab-btn py-2 px-2 rounded-lg text-xs font-extrabold transition flex items-center justify-center gap-1 text-slate-600 hover:bg-white/60">
+                  <span>2 E</span>
+                  <span class="zone-count text-[10px] px-1.5 py-0.2 rounded-full bg-slate-200 text-slate-700" data-count-zone="2 E">0</span>
+                </button>
+                <button type="button" data-zone="2 F" class="zone-tab-btn py-2 px-2 rounded-lg text-xs font-extrabold transition flex items-center justify-center gap-1 text-slate-600 hover:bg-white/60">
+                  <span>2 F</span>
+                  <span class="zone-count text-[10px] px-1.5 py-0.2 rounded-full bg-slate-200 text-slate-700" data-count-zone="2 F">0</span>
+                </button>
+                <button type="button" data-zone="LU" class="zone-tab-btn py-2 px-2 rounded-lg text-xs font-extrabold transition flex items-center justify-center gap-1 text-slate-600 hover:bg-white/60">
+                  <span>LU</span>
+                  <span class="zone-count text-[10px] px-1.5 py-0.2 rounded-full bg-slate-200 text-slate-700" data-count-zone="LU">0</span>
+                </button>
+              </div>
+              
+              <!-- Searchable Dropdown / Combobox Container -->
+              <div class="relative" id="unit-combobox-container">
+                <div class="relative flex items-center">
+                  <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 pointer-events-none"></i>
+                  <input type="text" id="ahu-unit-no" required autocomplete="off"
+                    placeholder="Ketik atau pilih unit Zona 2 D..." 
+                    class="w-full pl-10 pr-16 py-3 bg-white border-2 border-slate-300 rounded-xl text-base font-bold uppercase text-slate-900 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 outline-none transition">
+                  
+                  <!-- Clear & Dropdown Toggle Buttons -->
+                  <div class="absolute right-2 flex items-center gap-1">
+                    <button type="button" id="clear-unit-btn" title="Hapus pilihan" class="hidden p-1.5 text-slate-400 hover:text-red-500 rounded-lg transition">
+                      <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                    <button type="button" id="toggle-unit-dropdown-btn" title="Buka daftar unit" class="p-1.5 text-slate-500 hover:text-blue-600 hover:bg-slate-100 rounded-lg transition">
+                      <i data-lucide="chevron-down" id="dropdown-chevron-icon" class="w-5 h-5 transition-transform duration-200"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Dropdown Options Menu -->
+                <div id="unit-dropdown-menu" class="hidden absolute z-40 left-0 right-0 mt-1.5 bg-white border border-slate-300 rounded-2xl shadow-2xl overflow-hidden max-h-64 flex flex-col">
+                  <div id="unit-dropdown-list" class="overflow-y-auto divide-y divide-slate-100 max-h-52">
+                    <!-- Populated dynamically from Asset Database filtered by Active Zone -->
+                  </div>
+                  <div class="bg-slate-50 px-3 py-2 border-t border-slate-200 flex items-center justify-between">
+                    <span id="dropdown-match-count" class="text-[11px] font-medium text-slate-500">0 unit di zona ini</span>
+                    <button type="button" id="quick-goto-asset-btn" class="text-[11px] font-bold text-blue-600 hover:text-blue-800 flex items-center gap-1">
+                      <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+                      <span>Kelola Database Asset</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 2: TEMPERATURE & WATER PRESSURE -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- TEMPERATURE -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-3.5">
+                  <div class="flex items-center gap-2">
+                    <span class="w-7 h-7 rounded-lg bg-cyan-50 text-cyan-600 flex items-center justify-center font-bold text-xs">02</span>
+                    <div>
+                      <h2 class="font-bold text-slate-900 text-sm">TEMPERATURE</h2>
+                      <span class="text-[11px] font-semibold text-cyan-700">Target ΔT = 4°C</span>
+                    </div>
+                  </div>
+                  <i data-lucide="thermometer" class="w-5 h-5 text-cyan-600"></i>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">IN (°C) <span class="text-red-500">*</span></label>
+                    <input type="number" step="0.1" id="temp-in" required placeholder="9" 
+                      class="w-full px-3 py-3 bg-slate-50 border border-slate-300 rounded-xl text-base font-mono font-bold text-center text-slate-900 focus:bg-white focus:border-cyan-600 focus:ring-2 focus:ring-cyan-600/20 outline-none">
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">OUT (°C) <span class="text-red-500">*</span></label>
+                    <input type="number" step="0.1" id="temp-out" required placeholder="12" 
+                      class="w-full px-3 py-3 bg-slate-50 border border-slate-300 rounded-xl text-base font-mono font-bold text-center text-slate-900 focus:bg-white focus:border-cyan-600 focus:ring-2 focus:ring-cyan-600/20 outline-none">
+                  </div>
+                </div>
+              </div>
+
+              <div id="delta-t-box" class="mt-3 p-2.5 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-between text-xs">
+                <span class="font-semibold text-slate-600">Selisih Aktual (ΔT):</span>
+                <span id="delta-t-value" class="font-mono font-bold text-slate-800">- °C</span>
+              </div>
+            </div>
+
+            <!-- WATER PRESSURE -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-3.5">
+                  <div class="flex items-center gap-2">
+                    <span class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold text-xs">03</span>
+                    <div>
+                      <h2 class="font-bold text-slate-900 text-sm">WATER PRESSURE</h2>
+                      <span class="text-[11px] font-semibold text-indigo-700">Standar ΔP = 0.9 bar</span>
+                    </div>
+                  </div>
+                  <i data-lucide="gauge" class="w-5 h-5 text-indigo-600"></i>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">IN (bar) <span class="text-red-500">*</span></label>
+                    <input type="number" step="0.01" id="press-in" required placeholder="3" 
+                      class="w-full px-3 py-3 bg-slate-50 border border-slate-300 rounded-xl text-base font-mono font-bold text-center text-slate-900 focus:bg-white focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 outline-none">
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">OUT (bar) <span class="text-red-500">*</span></label>
+                    <input type="number" step="0.01" id="press-out" required placeholder="3.4" 
+                      class="w-full px-3 py-3 bg-slate-50 border border-slate-300 rounded-xl text-base font-mono font-bold text-center text-slate-900 focus:bg-white focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 outline-none">
+                  </div>
+                </div>
+              </div>
+
+              <div id="delta-p-box" class="mt-3 p-2.5 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-between text-xs">
+                <span class="font-semibold text-slate-600">Selisih Aktual (ΔP):</span>
+                <span id="delta-p-value" class="font-mono font-bold text-slate-800">- bar</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 3: MEASUREMENT RESULT -->
+          <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center font-bold text-xs">04</span>
+                <div>
+                  <h2 class="font-bold text-slate-900 text-sm sm:text-base">MEASUREMENT RESULT</h2>
+                  <p class="text-[11px] text-slate-500">Parameter kelistrikan & frekuensi motor AHU</p>
+                </div>
+              </div>
+              <i data-lucide="zap" class="w-5 h-5 text-amber-500"></i>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">VOLTAGE (V) <span class="text-red-500">*</span></label>
+                <input type="number" step="0.1" id="meas-voltage" required placeholder="389" 
+                  class="w-full px-3 py-3 bg-slate-50 border border-slate-300 rounded-xl text-base font-mono font-bold text-center text-slate-900 focus:bg-white focus:border-amber-600 focus:ring-2 focus:ring-amber-600/20 outline-none">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Frequency (Hz) <span class="text-red-500">*</span></label>
+                <input type="number" step="0.1" id="meas-freq" required placeholder="40" 
+                  class="w-full px-3 py-3 bg-slate-50 border border-slate-300 rounded-xl text-base font-mono font-bold text-center text-slate-900 focus:bg-white focus:border-amber-600 focus:ring-2 focus:ring-amber-600/20 outline-none">
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">CURRENT (Ampere) — Phase R / S / T <span class="text-red-500">*</span></label>
+              <div class="grid grid-cols-3 gap-2.5">
+                <div class="bg-red-50/60 p-2.5 rounded-xl border border-red-200/80">
+                  <span class="block text-[11px] font-extrabold text-red-700 text-center mb-1">PHASE R</span>
+                  <input type="number" step="0.1" id="curr-r" required placeholder="25" 
+                    class="w-full px-2 py-2.5 bg-white border border-red-200 rounded-lg text-base font-mono font-bold text-center text-slate-900 focus:border-red-500 outline-none">
+                </div>
+                <div class="bg-amber-50/60 p-2.5 rounded-xl border border-amber-200/80">
+                  <span class="block text-[11px] font-extrabold text-amber-700 text-center mb-1">PHASE S</span>
+                  <input type="number" step="0.1" id="curr-s" required placeholder="26" 
+                    class="w-full px-2 py-2.5 bg-white border border-amber-200 rounded-lg text-base font-mono font-bold text-center text-slate-900 focus:border-amber-500 outline-none">
+                </div>
+                <div class="bg-blue-50/60 p-2.5 rounded-xl border border-blue-200/80">
+                  <span class="block text-[11px] font-extrabold text-blue-700 text-center mb-1">PHASE T</span>
+                  <input type="number" step="0.1" id="curr-t" required placeholder="25" 
+                    class="w-full px-2 py-2.5 bg-white border border-blue-200 rounded-lg text-base font-mono font-bold text-center text-slate-900 focus:border-blue-500 outline-none">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 4: VISUAL CHECK UNIT -->
+          <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold text-xs">05</span>
+                <div>
+                  <h2 class="font-bold text-slate-900 text-sm sm:text-base">VISUAL CHECK UNIT</h2>
+                  <p class="text-[11px] text-slate-500">Ketuk status kondisi fisik setiap komponen</p>
+                </div>
+              </div>
+              <button type="button" id="set-all-good-btn" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition flex items-center gap-1">
+                <i data-lucide="check-check" class="w-3.5 h-3.5"></i> Semua GOOD
+              </button>
+            </div>
+
+            <!-- Visual Check Items Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="visual-check-container">
+              <!-- Noise -->
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
+                <span class="text-xs font-bold text-slate-800 block">1. Noise</span>
+                <div class="grid grid-cols-3 gap-1.5" data-field="noise">
+                  <button type="button" data-val="GOOD" class="vis-btn py-2.5 rounded-lg text-xs font-extrabold border transition bg-emerald-600 text-white border-emerald-600 shadow-sm">GOOD</button>
+                  <button type="button" data-val="LESS" class="vis-btn py-2.5 rounded-lg text-xs font-extrabold border transition bg-white text-slate-600 border-slate-300 hover:bg-slate-100">LESS</button>
+                  <button type="button" data-val="BAD" class="vis-btn py-2.5 rounded-lg text-xs font-extrabold border transition bg-white text-slate-600 border-slate-300 hover:bg-slate-100">BAD</button>
+                </div>
+              </div>
+
+              <!-- Drain -->
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
+                <span class="text-xs font-bold text-slate-800 block">2. Drain</span>
+                <div class="grid grid-cols-3 gap-1.5" data-field="drain">
+                  <button type="button" data-val="GOOD" class="vis-btn py-2.5 rounded-lg text-xs font-extrabold border transition bg-emerald-600 text-white border-emerald-600 shadow-sm">GOOD</button>
+                  <button type="button" data-val="LESS" class="vis-btn py-2.5 rounded-lg text-xs font-extrabold border transition bg-white text-slate-600 border-slate-300 hover:bg-slate-100">LESS</button>
+                  <button type="button" data-val="BAD" class="vis-btn py-2.5 rounded-lg text-xs font-extrabold border transition bg-white text-slate-600 border-slate-300 hover:bg-slate-100">BAD</button>
+                </div>
+              </div>
+
+              <!-- Cover AHU -->
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
+                <span class="text-xs font-bold text-slate-800 block">3. Cover AHU</span>
+                <div class="grid grid-cols-3 gap-1.5" data-field="coverAhu">
+                  <button type="button" data-val="GOOD" class="vis-btn py-2.5 rounded-lg text-xs font-extrabold border transition bg-emerald-600 text-white border-emerald-600 shadow-sm">GOOD</button>
+                  <button type="button" data-val="LESS" class="vis-btn py-2.5 rounded-lg text-xs font-extrabold border transition bg-white text-slate-600 border-slate-300 hover:bg-slate-100">LESS</button>
+                  <button type="button" data-val="BAD" class="vis-btn py-2.5 rounded-lg text-xs font-extrabold border transition bg-white text-slate-600 border-slate-300 hover:bg-slate-100">BAD</button>
+                </div>
+              </div>
+
+              <!-- Environment Hygiene -->
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
+                <span class="text-xs font-bold text-slate-800 block">4. Environment Hygiene</span>
+                <div class="grid grid-cols-3 gap-1.5" data-field="envHygiene">
+                  <button type="button" data-val="GOOD" class="vis-btn py-2.5 rounded-lg text-xs font-extrabold border transition bg-emerald-600 text-white border-emerald-600 shadow-sm">GOOD</button>
+                  <button type="button" data-val="LESS" class="vis-btn py-2.5 rounded-lg text-xs font-extrabold border transition bg-white text-slate-600 border-slate-300 hover:bg-slate-100">LESS</button>
+                  <button type="button" data-val="BAD" class="vis-btn py-2.5 rounded-lg text-xs font-extrabold border transition bg-white text-slate-600 border-slate-300 hover:bg-slate-100">BAD</button>
+                </div>
+              </div>
+
+              <!-- Filter -->
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
+                <span class="text-xs font-bold text-slate-800 block">5. Filter</span>
+                <div class="grid grid-cols-3 gap-1.5" data-field="filter">
+                  <button type="button" data-val="GOOD" class="vis-btn py-2.5 rounded-lg text-xs font-extrabold border transition bg-emerald-600 text-white border-emerald-600 shadow-sm">GOOD</button>
+                  <button type="button" data-val="LESS" class="vis-btn py-2.5 rounded-lg text-xs font-extrabold border transition bg-white text-slate-600 border-slate-300 hover:bg-slate-100">LESS</button>
+                  <button type="button" data-val="BAD" class="vis-btn py-2.5 rounded-lg text-xs font-extrabold border transition bg-white text-slate-600 border-slate-300 hover:bg-slate-100">BAD</button>
+                </div>
+              </div>
+
+              <!-- V-belt -->
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
+                <span class="text-xs font-bold text-slate-800 block">6. V-belt</span>
+                <div class="grid grid-cols-3 gap-1.5" data-field="vBelt">
+                  <button type="button" data-val="GOOD" class="vis-btn py-2.5 rounded-lg text-xs font-extrabold border transition bg-emerald-600 text-white border-emerald-600 shadow-sm">GOOD</button>
+                  <button type="button" data-val="LESS" class="vis-btn py-2.5 rounded-lg text-xs font-extrabold border transition bg-white text-slate-600 border-slate-300 hover:bg-slate-100">LESS</button>
+                  <button type="button" data-val="BAD" class="vis-btn py-2.5 rounded-lg text-xs font-extrabold border transition bg-white text-slate-600 border-slate-300 hover:bg-slate-100">BAD</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Fresh Air Damper Sub-section -->
+            <div class="pt-2 border-t border-slate-100">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-blue-700 block mb-2.5">7. FRESH AIR DAMPER</span>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="p-3 rounded-xl bg-blue-50/40 border border-blue-200/70 space-y-2">
+                  <span class="text-xs font-bold text-slate-800 block">CONDITION</span>
+                  <div class="grid grid-cols-3 gap-1.5" data-field="damperCondition">
+                    <button type="button" data-val="GOOD" class="vis-btn py-2.5 rounded-lg text-xs font-extrabold border transition bg-emerald-600 text-white border-emerald-600 shadow-sm">GOOD</button>
+                    <button type="button" data-val="LESS" class="vis-btn py-2.5 rounded-lg text-xs font-extrabold border transition bg-white text-slate-600 border-slate-300 hover:bg-slate-100">LESS</button>
+                    <button type="button" data-val="BAD" class="vis-btn py-2.5 rounded-lg text-xs font-extrabold border transition bg-white text-slate-600 border-slate-300 hover:bg-slate-100">BAD</button>
+                  </div>
+                </div>
+
+                <div class="p-3 rounded-xl bg-blue-50/40 border border-blue-200/70 space-y-2">
+                  <span class="text-xs font-bold text-slate-800 block">OPERATION</span>
+                  <div class="grid grid-cols-2 gap-2" data-field="damperOperation">
+                    <button type="button" data-val="YES" class="vis-btn py-2.5 rounded-lg text-xs font-extrabold border transition bg-blue-600 text-white border-blue-600 shadow-sm">YES</button>
+                    <button type="button" data-val="NO" class="vis-btn py-2.5 rounded-lg text-xs font-extrabold border transition bg-white text-slate-600 border-slate-300 hover:bg-slate-100">NO</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+      <!-- ==================== TAB 4: SETUP GOOGLE SHEETS (ADMIN ONLY) ==================== -->
+          <!-- Card 5: REMARK & SUBMIT -->
+          <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 space-y-4">
+            <div class="flex items-center gap-2 border-b border-slate-100 pb-3">
+              <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center font-bold text-xs">06</span>
+              <div>
+                <h2 class="font-bold text-slate-900 text-sm sm:text-base">REMARK (Catatan Temuan)</h2>
+                <p class="text-[11px] text-slate-500">Isi jika terdapat abnormalitas (misal: BLADE KOROSI)</p>
+              </div>
+            </div>
+
+            <div>
+              <textarea id="remark-input" rows="2" placeholder="Contoh: BLADE KOROSI (Kosongkan jika kondisi normal)" 
+                class="w-full px-3.5 py-3 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold uppercase text-slate-900 focus:bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 outline-none transition"></textarea>
+            </div>
+
+            <button type="submit" id="submit-checklist-btn" class="w-full py-4 px-5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 active:scale-[0.99] text-white font-extrabold rounded-2xl shadow-xl shadow-blue-600/25 flex items-center justify-center gap-2.5 transition text-base">
+              <i data-lucide="send" class="w-5 h-5"></i>
+              <span>Simpan & Kirim ke Google Sheets</span>
+            </button>
+          </div>
+
+        </form>
+      </section>
+
+      <!-- ==================== TAB 2: RIWAYAT & PREVIEW TABEL ==================== -->
+      <section id="tab-history" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="font-extrabold text-slate-900 text-base">Riwayat & Preview Tabel Spreadsheet</h2>
+              <p class="text-xs text-slate-500">Format kolom sesuai lembar kerja standar AHU Checklist</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="sync-all-pending-btn" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
+                <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                <span>Kirim Pending</span>
+              </button>
+              <button type="button" id="export-csv-btn" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
+                <i data-lucide="download" class="w-4 h-4"></i>
+                <span>Export CSV / Excel</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Summary Stats -->
+          <div class="grid grid-cols-3 gap-2.5 mb-4">
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+              <span class="text-[11px] font-semibold text-slate-500 block">Total Input</span>
+              <span id="stat-total-records" class="text-lg font-extrabold text-slate-900">0</span>
+            </div>
+            <div class="bg-emerald-50 p-3 rounded-xl border border-emerald-200">
+              <span class="text-[11px] font-semibold text-emerald-700 block">Terkirim Sheets</span>
+              <span id="stat-synced-records" class="text-lg font-extrabold text-emerald-700">0</span>
+            </div>
+            <div class="bg-amber-50 p-3 rounded-xl border border-amber-200">
+              <span class="text-[11px] font-semibold text-amber-700 block">Lokal / Pending</span>
+              <span id="stat-pending-records" class="text-lg font-extrabold text-amber-700">0</span>
+            </div>
+          </div>
+
+          <!-- Horizontal Scrollable Excel-Like Table -->
+          <div class="overflow-x-auto rounded-xl border border-slate-300 shadow-inner bg-white">
+            <table class="excel-table w-full text-xs text-center border-collapse">
+              <thead>
+                <tr class="bg-slate-100 text-slate-900 font-bold">
+                  <th colspan="22" class="px-3 py-2 text-left bg-slate-200/80 text-slate-800">
+                    Checker : <span id="table-checker-header" class="text-blue-700 font-extrabold">AHMAD</span>
+                  </th>
+                </tr>
+                <tr class="bg-slate-50 text-slate-900 font-extrabold">
+                  <th rowspan="3" class="px-2.5 py-2">STATUS & AKSI</th>
+                  <th rowspan="3" class="px-3 py-2">DATE</th>
+                  <th rowspan="3" class="px-2.5 py-2">TIME</th>
+                  <th rowspan="3" class="px-3 py-2">AIR HANDLING UNIT NO.</th>
+                  <th colspan="2" class="px-3 py-1.5">TEMPERATURE<br><span class="text-[10px] font-semibold">(ΔT = 4°C)</span></th>
+                  <th colspan="2" class="px-3 py-1.5">WATER PRESSURE<br><span class="text-[10px] font-semibold">(ΔP = 0.9 bar)</span></th>
+                  <th colspan="5" class="px-3 py-1.5">MEASUREMENT RESULT</th>
+                  <th colspan="8" class="px-3 py-1.5">VISUAL CHECK UNIT</th>
+                  <th rowspan="3" class="px-4 py-2">REMARK</th>
+                </tr>
+                <tr class="bg-slate-50 text-slate-800 font-bold">
+                  <th rowspan="2" class="px-2.5 py-1.5">IN</th>
+                  <th rowspan="2" class="px-2.5 py-1.5">OUT</th>
+                  <th rowspan="2" class="px-2.5 py-1.5">IN</th>
+                  <th rowspan="2" class="px-2.5 py-1.5">OUT</th>
+                  <th rowspan="2" class="px-2.5 py-1.5">VOLTAGE (V)</th>
+                  <th colspan="3" class="px-2.5 py-1">CURRENT (Ampere)</th>
+                  <th rowspan="2" class="px-2.5 py-1.5">Frequency (Hz)</th>
+                  <th rowspan="2" class="px-2.5 py-1.5">Noise</th>
+                  <th rowspan="2" class="px-2.5 py-1.5">Drain</th>
+                  <th rowspan="2" class="px-2.5 py-1.5">Cover AHU</th>
+                  <th rowspan="2" class="px-2.5 py-1.5">Environment Hygiene</th>
+                  <th rowspan="2" class="px-2.5 py-1.5">Filter</th>
+                  <th rowspan="2" class="px-2.5 py-1.5">V-belt</th>
+                  <th colspan="2" class="px-2.5 py-1">FRESH AIR DAMPER</th>
+                </tr>
+                <tr class="bg-slate-50 text-slate-800 font-bold">
+                  <th class="px-2 py-1">R</th>
+                  <th class="px-2 py-1">S</th>
+                  <th class="px-2 py-1">T</th>
+                  <th class="px-2 py-1">CONDITION</th>
+                  <th class="px-2 py-1">OPERATION</th>
+                </tr>
+              </thead>
+              <tbody id="history-table-body" class="divide-y divide-slate-200 font-medium text-slate-700">
+                <!-- Rows populated via JS -->
+              </tbody>
+            </table>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-2 flex items-center gap-1">
+            <i data-lucide="move-horizontal" class="w-3.5 h-3.5"></i> Geser tabel ke kanan/kiri untuk melihat seluruh kolom inspeksi.
+          </p>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: DATABASE ASSET ==================== -->
+      <section id="tab-assets" class="hidden space-y-4">
+        <!-- Form Tambah / Edit Asset -->
+        <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center shrink-0">
+                <i data-lucide="database" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h2 id="asset-form-title" class="font-extrabold text-slate-900 text-base">Database Asset Unit AHU</h2>
+                <p class="text-xs text-slate-500">Tambah atau kelola daftar unit AHU per zona (2 D, 2 E, 2 F, LU)</p>
+              </div>
+            </div>
+            <button type="button" id="reset-default-assets-btn" title="Pulihkan data contoh bawaan" class="text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 border border-slate-200 transition">
+              Reset Default
+            </button>
+          </div>
+
+          <form id="asset-crud-form" class="space-y-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+            <input type="hidden" id="asset-edit-id" value="">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1">
+                  Nama / Kode Unit AHU <span class="text-red-500">*</span>
+                </label>
+                <input type="text" id="asset-unit-name" required placeholder="Contoh: FA 03E" 
+                  class="w-full px-3 py-2.5 bg-white border border-slate-300 rounded-xl text-xs sm:text-sm font-bold uppercase text-slate-900 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 outline-none">
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1">
+                  Zona / Area <span class="text-red-500">*</span>
+                </label>
+                <select id="asset-unit-zone" required 
+                  class="w-full px-3 py-2.5 bg-white border border-slate-300 rounded-xl text-xs sm:text-sm font-extrabold text-slate-900 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 outline-none">
+                  <option value="2 D">Zona 2 D</option>
+                  <option value="2 E">Zona 2 E</option>
+                  <option value="2 F">Zona 2 F</option>
+                  <option value="LU">Zona LU</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1">
+                  Keterangan / Lokasi
+                </label>
+                <input type="text" id="asset-unit-desc" placeholder="Contoh: Fresh Air Unit Area 2 E" 
+                  class="w-full px-3 py-2.5 bg-white border border-slate-300 rounded-xl text-xs sm:text-sm font-medium text-slate-800 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 outline-none">
+              </div>
+            </div>
+
+            <div class="flex gap-2 pt-1">
+              <button type="submit" class="flex-1 py-2.5 px-4 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-sm transition">
+                <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                <span id="save-asset-btn-text">Tambah Unit ke Database</span>
+              </button>
+              <button type="button" id="cancel-edit-asset-btn" class="hidden py-2.5 px-4 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold rounded-xl text-xs transition">
+                Batal Edit
+              </button>
+            </div>
+          </form>
+
+          <!-- Filter & Daftar Unit AHU -->
+          <div class="space-y-3 pt-1">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <button type="button" data-filter-zone="ALL" class="asset-filter-btn px-3 py-1.5 rounded-lg text-xs font-extrabold bg-slate-900 text-white transition">Semua</button>
+                <button type="button" data-filter-zone="2 D" class="asset-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">2 D</button>
+                <button type="button" data-filter-zone="2 E" class="asset-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">2 E</button>
+                <button type="button" data-filter-zone="2 F" class="asset-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">2 F</button>
+                <button type="button" data-filter-zone="LU" class="asset-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">LU</button>
+              </div>
+              <div class="relative sm:w-56">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input type="text" id="asset-search-filter" placeholder="Cari kode atau lokasi unit..." 
+                  class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold text-slate-800 focus:bg-white focus:border-blue-600 outline-none">
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                <span>Daftar Unit Terdaftar</span>
+                <span id="total-assets-badge" class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 text-[10px] font-extrabold">0</span>
+              </h3>
+            </div>
+
+            <div id="asset-list-container" class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden bg-white">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: ADMIN PANEL (USER MANAGEMENT & SETUP SHEETS) ==================== -->
+      <section id="tab-setup" class="hidden space-y-4">
+        
+        <!-- Card Admin 1: Manajemen User & Hak Akses -->
+        <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                <i data-lucide="users" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <h2 class="font-extrabold text-slate-900 text-base">Manajemen User & Hak Akses</h2>
+                  <span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-extrabold uppercase">Admin Only</span>
+                </div>
+                <p class="text-xs text-slate-500">Tambah, ubah PIN, atau atur peran petugas (Admin / Checker)</p>
+              </div>
+            </div>
+            <button type="button" id="lock-admin-mode-btn" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-red-50 text-slate-700 hover:text-red-600 border border-slate-200 text-xs font-bold flex items-center gap-1.5 transition">
+              <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+              <span>Kunci Akses Admin</span>
+            </button>
+          </div>
+
+          <!-- Form Tambah / Edit User -->
+          <form id="user-crud-form" class="space-y-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+            <input type="hidden" id="user-edit-id" value="">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1">
+                  Nama User / Checker <span class="text-red-500">*</span>
+                </label>
+                <input type="text" id="user-form-name" required placeholder="Contoh: BUDI" 
+                  class="w-full px-3 py-2.5 bg-white border border-slate-300 rounded-xl text-xs sm:text-sm font-bold uppercase text-slate-900 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 outline-none">
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1">
+                  ID Karyawan / Shift
+                </label>
+                <input type="text" id="user-form-empid" placeholder="Contoh: ENG-045 / Shift 2" 
+                  class="w-full px-3 py-2.5 bg-white border border-slate-300 rounded-xl text-xs sm:text-sm font-medium text-slate-800 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 outline-none">
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1">
+                  PIN Login (4-8 Digit) <span class="text-red-500">*</span>
+                </label>
+                <input type="text" id="user-form-pin" inputmode="numeric" minlength="4" maxlength="8" required placeholder="Contoh: 2222" 
+                  class="w-full px-3 py-2.5 bg-white border border-slate-300 rounded-xl text-xs sm:text-sm font-mono font-bold text-slate-900 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 outline-none">
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1">
+                  Peran / Hak Akses <span class="text-red-500">*</span>
+                </label>
+                <select id="user-form-role" required 
+                  class="w-full px-3 py-2.5 bg-white border border-slate-300 rounded-xl text-xs sm:text-sm font-extrabold text-slate-900 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 outline-none">
+                  <option value="CHECKER">CHECKER (Input & Riwayat)</option>
+                  <option value="ADMIN">ADMIN (Akses Penuh)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="flex gap-2 pt-1">
+              <button type="submit" class="flex-1 py-2.5 px-4 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-sm transition">
+                <i data-lucide="user-plus" class="w-4 h-4"></i>
+                <span id="save-user-btn-text">Simpan User Baru</span>
+              </button>
+              <button type="button" id="cancel-edit-user-btn" class="hidden py-2.5 px-4 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold rounded-xl text-xs transition">
+                Batal Edit
+              </button>
+            </div>
+          </form>
+
+          <!-- Daftar User Terdaftar -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                <span>Daftar Akun Terdaftar</span>
+                <span id="total-users-badge" class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold">0</span>
+              </h3>
+            </div>
+            <div id="user-list-container" class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden bg-white">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Card Admin 2: Integrasi Google Spreadsheet -->
+        <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                <i data-lucide="sheet" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h2 class="font-extrabold text-slate-900 text-base">Integrasi Google Spreadsheet</h2>
+                <p class="text-xs text-slate-500">Hubungkan aplikasi ini agar setiap submit otomatis masuk ke Google Sheets Anda</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Webhook URL Input -->
+          <div class="space-y-2">
+            <label for="gas-webhook-url" class="block text-xs font-bold uppercase tracking-wider text-slate-700">
+              Google Apps Script Web App URL
+            </label>
+            <input type="url" id="gas-webhook-url" placeholder="https://script.google.com/macros/s/.../exec"
+              class="w-full px-3.5 py-3 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono text-slate-800 focus:bg-white focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 outline-none transition">
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button type="button" id="save-webhook-btn" class="flex-1 py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-sm transition">
+                <i data-lucide="save" class="w-4 h-4"></i>
+                <span>Simpan URL Webhook</span>
+              </button>
+              <button type="button" id="test-webhook-btn" class="py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 border border-slate-200 transition">
+                <i data-lucide="wifi" class="w-4 h-4"></i>
+                <span>Tes Koneksi</span>
+              </button>
+              <button type="button" id="open-webhook-url-btn" class="py-2.5 px-3.5 bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 border border-blue-200 transition" title="Cek langsung respons Web App di tab browser baru">
+                <i data-lucide="external-link" class="w-4 h-4"></i>
+                <span>Cek di Browser</span>
+              </button>
+            </div>
+            <!-- Diagnostic Result Box -->
+            <div id="webhook-diagnostic-box" class="hidden mt-2 p-3 rounded-xl border text-xs leading-relaxed"></div>
+          </div>
+
+          <!-- Apps Script Setup Instructions & Code -->
+          <div class="space-y-2.5 pt-2 border-t border-slate-100">
+            <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-[11px] text-amber-900 space-y-1">
+              <p class="font-extrabold flex items-center gap-1.5">
+                <i data-lucide="alert-triangle" class="w-3.5 h-3.5 text-amber-600 shrink-0"></i>
+                <span>Wajib Deploy sebagai "Aplikasi Web" (Bukan Library):</span>
+              </p>
+              <ol class="list-decimal list-inside space-y-0.5 text-amber-800">
+                <li>Salin kode di bawah &rarr; tempel ke <strong>Ekstensi &rarr; Apps Script</strong> di Google Sheets Anda, lalu klik <strong>Simpan (Ctrl+S)</strong>.</li>
+                <li>Klik <strong>Terapkan (Deploy) &rarr; Deployment baru</strong> &rarr; klik ikon roda gigi (<strong>Pilih jenis</strong>) &rarr; pilih <strong>Aplikasi web (Web app)</strong> <span class="text-red-700 font-bold">(JANGAN pilih Pustaka/Library)</span>.</li>
+                <li>Pastikan <em>Jalankan sebagai</em> = <strong>Saya (Me)</strong> dan <em>Yang memiliki akses</em> = <strong>Siapa saja (Anyone)</strong>, lalu klik <strong>Terapkan</strong>.</li>
+                <li>Salin <strong>URL Aplikasi web</strong> yang berformat <span class="font-mono font-bold">https://script.google.com/macros/s/.../exec</span> lalu tempel di kolom atas.</li>
+              </ol>
+            </div>
+
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-700">Kode Google Apps Script (Code.gs) — v2 Verified</span>
+              <button type="button" id="copy-gas-code-btn" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold flex items-center gap-1.5 transition">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                <span>Salin Kode</span>
+              </button>
+            </div>
+            <div class="relative">
+              <pre id="gas-code-block" class="bg-slate-900 text-emerald-300 p-3.5 rounded-xl text-[11px] font-mono overflow-x-auto leading-relaxed select-all">function buildResponse(obj, callback) {
+  var json = JSON.stringify(obj);
+  if (callback) {
+    return ContentService.createTextOutput(callback + "(" + json + ");")
+      .setMimeType(ContentService.MimeType.JAVASCRIPT);
+  }
+  return ContentService.createTextOutput(json)
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function findNextDataRow(sheet) {
+  var lastRow = Math.max(sheet.getLastRow(), 4);
+  var checkRows = Math.max(lastRow - 4, 1);
+  var values = sheet.getRange(5, 1, checkRows, 3).getValues();
+  for (var i = 0; i &lt; values.length; i++) {
+    var colA = String(values[i][0] || "").trim();
+    var colC = String(values[i][2] || "").trim();
+    if (!colA &amp;&amp; !colC) {
+      return 5 + i;
+    }
+  }
+  return lastRow + 1;
+}
+
+function writeInspectionRow(data) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+
+    if (data.ping) {
+      return {
+        status: "success",
+        message: "Terhubung ke sheet: " + sheet.getName(),
+        sheetName: sheet.getName(),
+        nextRow: findNextDataRow(sheet)
+      };
+    }
+
+    if (sheet.getLastRow() === 0) {
+      setupHeaders(sheet);
+    }
+
+    var row = [
+      data.date || "",
+      data.time || "",
+      data.unitNo || "",
+      data.tempIn || "",
+      data.tempOut || "",
+      data.pressIn || "",
+      data.pressOut || "",
+      data.voltage || "",
+      data.currR || "",
+      data.currS || "",
+      data.currT || "",
+      data.frequency || "",
+      data.noise || "",
+      data.drain || "",
+      data.coverAhu || "",
+      data.envHygiene || "",
+      data.filter || "",
+      data.vBelt || "",
+      data.damperCondition || "",
+      data.damperOperation || "",
+      data.remark || "",
+      data.checker || ""
+    ];
+
+    var nextRow = findNextDataRow(sheet);
+    var targetRange = sheet.getRange(nextRow, 1, 1, row.length);
+    targetRange.setValues([row]);
+    targetRange.setHorizontalAlignment("center")
+               .setVerticalAlignment("middle")
+               .setBorder(true, true, true, true, true, true);
+    sheet.getRange(nextRow, 21).setHorizontalAlignment("left");
+
+    if (data.checker) {
+      sheet.getRange("A1").setValue("Checker : " + data.checker);
+    }
+
+    SpreadsheetApp.flush();
+
+    return {
+      status: "success",
+      row: nextRow,
+      sheetName: sheet.getName(),
+      message: "Tersimpan di " + sheet.getName() + " baris ke-" + nextRow
+    };
+  } catch (err) {
+    return { status: "error", message: err.toString() };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function doGet(e) {
+  var params = (e &amp;&amp; e.parameter) ? e.parameter : {};
+  var callback = params.callback || "";
+
+  try {
+    if (params.action === "write" &amp;&amp; params.payload) {
+      var data = JSON.parse(params.payload);
+      return buildResponse(writeInspectionRow(data), callback);
+    }
+    if (params.action === "ping") {
+      return buildResponse(writeInspectionRow({ ping: true }), callback);
+    }
+    var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+    return buildResponse({
+      status: "success",
+      message: "Web App AHU aktif dan siap menerima data!",
+      sheetName: sheet.getName(),
+      nextRow: findNextDataRow(sheet)
+    }, callback);
+  } catch (err) {
+    return buildResponse({ status: "error", message: err.toString() }, callback);
+  }
+}
+
+function doPost(e) {
+  try {
+    var rawBody = "";
+    if (e &amp;&amp; e.postData &amp;&amp; e.postData.contents) {
+      rawBody = e.postData.contents;
+    } else if (e &amp;&amp; e.parameter &amp;&amp; e.parameter.payload) {
+      rawBody = e.parameter.payload;
+    }
+    var data = rawBody ? JSON.parse(rawBody) : {};
+    return buildResponse(writeInspectionRow(data), "");
+  } catch (err) {
+    return buildResponse({ status: "error", message: err.toString() }, "");
+  }
+}
+
+function setupHeaders(sheet) {
+  sheet.getRange("A1").setValue("Checker : -").setFontWeight("bold");
+
+  sheet.getRange("A2:A4").merge().setValue("DATE");
+  sheet.getRange("B2:B4").merge().setValue("TIME");
+  sheet.getRange("C2:C4").merge().setValue("AIR HANDLING UNIT NO.");
+  sheet.getRange("D2:E3").merge().setValue("TEMPERATURE\n(ΔT = 4°C)");
+  sheet.getRange("F2:G3").merge().setValue("WATER PRESSURE\n(ΔP = 0.9 bar)");
+  sheet.getRange("H2:L2").merge().setValue("MEASUREMENT RESULT");
+  sheet.getRange("M2:T2").merge().setValue("VISUAL CHECK UNIT");
+  sheet.getRange("U2:U4").merge().setValue("REMARK");
+  sheet.getRange("V2:V4").merge().setValue("CHECKER");
+
+  sheet.getRange("D4").setValue("IN");
+  sheet.getRange("E4").setValue("OUT");
+  sheet.getRange("F4").setValue("IN");
+  sheet.getRange("G4").setValue("OUT");
+
+  sheet.getRange("H3:H4").merge().setValue("VOLTAGE (V)");
+  sheet.getRange("I3:K3").merge().setValue("CURRENT (Ampere)");
+  sheet.getRange("I4").setValue("R");
+  sheet.getRange("J4").setValue("S");
+  sheet.getRange("K4").setValue("T");
+  sheet.getRange("L3:L4").merge().setValue("Frequency (Hz)");
+
+  sheet.getRange("M3:M4").merge().setValue("Noise");
+  sheet.getRange("N3:N4").merge().setValue("Drain");
+  sheet.getRange("O3:O4").merge().setValue("Cover AHU");
+  sheet.getRange("P3:P4").merge().setValue("Environment Hygiene");
+  sheet.getRange("Q3:Q4").merge().setValue("Filter");
+  sheet.getRange("R3:R4").merge().setValue("V-belt");
+  sheet.getRange("S3:T3").merge().setValue("FRESH AIR DAMPER");
+  sheet.getRange("S4").setValue("CONDITION");
+  sheet.getRange("T4").setValue("OPERATION");
+
+  var headerRange = sheet.getRange("A2:V4");
+  headerRange.setFontWeight("bold")
+             .setHorizontalAlignment("center")
+             .setVerticalAlignment("middle")
+             .setBackground("#f1f5f9")
+             .setBorder(true, true, true, true, true, true);
+}</pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Fixed Navigation Bar (Mobile-First) -->
+    <nav class="fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30 safe-bottom shadow-[0_-4px_12px_rgba(0,0,0,0.04)]">
+      <div id="bottom-nav-grid" class="max-w-3xl mx-auto grid grid-cols-3">
+        <button type="button" data-tab="form" class="nav-tab-btn py-2.5 flex flex-col items-center justify-center gap-1 text-blue-600 font-bold transition">
+          <i data-lucide="clipboard-check" class="w-5 h-5 shrink-0"></i>
+          <span class="text-[10px] sm:text-[11px] leading-tight text-center">Input</span>
+        </button>
+        <button type="button" data-tab="history" class="nav-tab-btn py-2.5 flex flex-col items-center justify-center gap-1 text-slate-500 hover:text-slate-800 font-semibold transition relative">
+          <div class="relative flex items-center justify-center">
+            <i data-lucide="table" class="w-5 h-5 shrink-0"></i>
+            <span id="nav-badge-count" class="hidden absolute -top-1.5 -right-2.5 bg-blue-600 text-white text-[9px] font-extrabold px-1.5 py-0.2 rounded-full">0</span>
+          </div>
+          <span class="text-[10px] sm:text-[11px] leading-tight text-center">Riwayat</span>
+        </button>
+        <button type="button" data-tab="assets" class="nav-tab-btn py-2.5 flex flex-col items-center justify-center gap-1 text-slate-500 hover:text-slate-800 font-semibold transition">
+          <i data-lucide="database" class="w-5 h-5 shrink-0"></i>
+          <span class="text-[10px] sm:text-[11px] leading-tight text-center">Database Asset</span>
+        </button>
+        <button type="button" id="nav-setup-tab-btn" data-tab="setup" class="hidden nav-tab-btn py-2.5 flex-col items-center justify-center gap-1 text-slate-500 hover:text-slate-800 font-semibold transition">
+          <i data-lucide="shield-check" class="w-5 h-5 shrink-0"></i>
+          <span class="text-[10px] sm:text-[11px] leading-tight text-center">Admin</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Admin PIN Verification Modal -->
+  <div id="admin-pin-modal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+          <i data-lucide="shield-check" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">Verifikasi Akses Admin</h3>
+          <p class="text-xs text-slate-500">Masukkan PIN akun Admin untuk membuka Panel Admin</p>
+        </div>
+      </div>
+
+      <form id="admin-pin-form" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">PIN Admin</label>
+          <input type="password" id="admin-pin-input" inputmode="numeric" maxlength="8" required placeholder="••••" 
+            class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-center text-lg font-mono font-extrabold tracking-[0.4em] text-slate-900 focus:bg-white focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 outline-none">
+          <p class="text-[11px] text-slate-400 mt-1.5 text-center">Gunakan PIN dari akun yang memiliki peran <span class="font-bold text-slate-600">ADMIN</span> (default: <span class="font-mono font-bold text-slate-600">1234</span>)</p>
+        </div>
+        <div class="flex gap-2.5 justify-end">
+          <button type="button" id="cancel-admin-pin-btn" class="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">Batal</button>
+          <button type="submit" class="px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-amber-600 hover:bg-amber-700 shadow-md shadow-amber-600/20 transition">Buka Akses</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== FIREBASE & APP LOGIC ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, GoogleAuthProvider, signInWithPopup, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, addDoc, setDoc, deleteDoc, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // Initialize Lucide Icons
+    lucide.createIcons();
+
+    // --- GLOBAL STATE ---
+    let app = null;
+    let auth = null;
+    let db = null;
+    let currentUser = null;
+    let firebaseReady = false;
+    let checkerProfile = null; // { name: 'AHMAD', id: 'ENG-01', role: 'CHECKER' }
+    let isAdminAuthenticated = false;
+    let timeOffsetMs = 0;
+    let isGlobalSynced = false;
+    let inspectionRecords = [];
+    let assetDatabase = [];
+    let userDatabase = [];
+    let activeQuickZone = '2 D';
+    let activeAssetFilterZone = 'ALL';
+    let unsubscribeFirestore = null;
+    let unsubscribeAssets = null;
+    let unsubscribeUsers = null;
+    let unsubscribeSettings = null;
+    let clockInterval = null;
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'ahu-daily-inspection';
+    const DEFAULT_GAS_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbyUPHaTx0DECXE9hyvGZcHPk2fte7m2TyTQJya89V1IrbgxIPj5_jrpBZ4bv-DV7hHfSA/exec';
+    let activeWebhookUrl = localStorage.getItem('ahu_gas_webhook_url') || DEFAULT_GAS_WEBHOOK_URL;
+
+    const ZONES = ['2 D', '2 E', '2 F', 'LU'];
+
+    const DEFAULT_ASSETS = [
+      { id: 'asset_fa01d', name: 'FA 01D', zone: '2 D', desc: 'Fresh Air Unit Area 2 D' },
+      { id: 'asset_fa02d', name: 'FA 02D', zone: '2 D', desc: 'Fresh Air Unit Area 2 D' },
+      { id: 'asset_ra01d', name: 'RA 01D', zone: '2 D', desc: 'Return Air Unit Area 2 D' },
+      { id: 'asset_fa01e', name: 'FA 01E', zone: '2 E', desc: 'Fresh Air Unit Area 2 E' },
+      { id: 'asset_fa02e', name: 'FA 02E', zone: '2 E', desc: 'Fresh Air Unit Area 2 E' },
+      { id: 'asset_ra01e', name: 'RA 01E', zone: '2 E', desc: 'Return Air Unit Area 2 E' },
+      { id: 'asset_ra02e', name: 'RA 02E', zone: '2 E', desc: 'Return Air Unit Area 2 E' },
+      { id: 'asset_fa01f', name: 'FA 01F', zone: '2 F', desc: 'Fresh Air Unit Area 2 F' },
+      { id: 'asset_ra01f', name: 'RA 01F', zone: '2 F', desc: 'Return Air Unit Area 2 F' },
+      { id: 'asset_lu01', name: 'AHU LU 01', zone: 'LU', desc: 'Air Handling Unit Lobby / Utility' },
+      { id: 'asset_lu02', name: 'AHU LU 02', zone: 'LU', desc: 'Air Handling Unit Lobby / Utility' }
+    ];
+
+    const DEFAULT_USERS = [
+      { id: 'usr_admin', name: 'ADMIN', empId: 'SYSTEM ADMIN', pin: '1234', role: 'ADMIN' },
+      { id: 'usr_ahmad', name: 'AHMAD', empId: 'ENG-001', pin: '1111', role: 'CHECKER' }
+    ];
+
+    // Visual check state defaults
+    const visualState = {
+      noise: 'GOOD',
+      drain: 'GOOD',
+      coverAhu: 'GOOD',
+      envHygiene: 'GOOD',
+      filter: 'GOOD',
+      vBelt: 'GOOD',
+      damperCondition: 'GOOD',
+      damperOperation: 'YES'
+    };
+
+    // --- UI HELPERS: TOAST & CUSTOM MODAL ---
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-emerald-600 text-white border-emerald-700',
+        error: 'bg-red-600 text-white border-red-700',
+        warning: 'bg-amber-500 text-white border-amber-600',
+        info: 'bg-slate-900 text-white border-slate-800'
+      };
+      const icons = {
+        success: 'check-circle-2',
+        error: 'alert-circle',
+        warning: 'alert-triangle',
+        info: 'info'
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-xl border text-xs sm:text-sm font-semibold transition-all duration-300 transform translate-y-0 opacity-100 ${colors[type] || colors.info}`;
+      toast.innerHTML = `<i data-lucide="${icons[type] || icons.info}" class="w-4 h-4 shrink-0"></i><span class="flex-1">${message}</span>`;
+      container.appendChild(toast);
+      lucide.createIcons({ root: toast });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', '-translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3500);
+    }
+
+    function showConfirmModal({ title, message, confirmText = 'Ya, Lanjutkan', type = 'info' }) {
+      return new Promise((resolve) => {
+        const modal = document.getElementById('custom-modal');
+        const titleEl = document.getElementById('modal-title');
+        const msgEl = document.getElementById('modal-message');
+        const confirmBtn = document.getElementById('modal-confirm-btn');
+        const cancelBtn = document.getElementById('modal-cancel-btn');
+        const iconBg = document.getElementById('modal-icon-bg');
+        const iconEl = document.getElementById('modal-icon');
+
+        titleEl.textContent = title;
+        msgEl.textContent = message;
+        confirmBtn.textContent = confirmText;
+
+        if (type === 'danger') {
+          iconBg.className = 'w-10 h-10 rounded-xl bg-red-100 text-red-600 flex items-center justify-center shrink-0';
+          iconEl.setAttribute('data-lucide', 'alert-triangle');
+          confirmBtn.className = 'px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-red-600 hover:bg-red-700 transition';
+        } else {
+          iconBg.className = 'w-10 h-10 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center shrink-0';
+          iconEl.setAttribute('data-lucide', 'info');
+          confirmBtn.className = 'px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 transition';
+        }
+        lucide.createIcons({ root: modal });
+
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+
+        const cleanup = (result) => {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+          confirmBtn.onclick = null;
+          cancelBtn.onclick = null;
+          resolve(result);
+        };
+
+        confirmBtn.onclick = () => cleanup(true);
+        cancelBtn.onclick = () => cleanup(false);
+      });
+    }
+
+    // --- GLOBAL TIME SYNC ---
+    async function syncGlobalTime() {
+      try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 4000);
+        const res = await fetch('https://worldtimeapi.org/api/ip', { signal: controller.signal });
+        clearTimeout(timeoutId);
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.datetime) {
+            const serverMs = new Date(data.datetime).getTime();
+            timeOffsetMs = serverMs - Date.now();
+            isGlobalSynced = true;
+          }
+        }
+      } catch (e) {
+        // Fallback smoothly to device clock
+        isGlobalSynced = false;
+      }
+      updateClockPreview();
+    }
+
+    function getGlobalNow() {
+      return new Date(Date.now() + timeOffsetMs);
+    }
+
+    function formatDateDDMMYYYY(d) {
+      const dd = String(d.getDate()).padStart(2, '0');
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const yyyy = d.getFullYear();
+      return `${dd}/${mm}/${yyyy}`;
+    }
+
+    function formatTimeHHMM(d) {
+      const hh = String(d.getHours()).padStart(2, '0');
+      const min = String(d.getMinutes()).padStart(2, '0');
+      return `${hh}:${min}`;
+    }
+
+    function updateClockPreview() {
+      const now = getGlobalNow();
+      const dateEl = document.getElementById('form-date-preview');
+      const timeEl = document.getElementById('form-time-preview');
+      if (dateEl) dateEl.textContent = formatDateDDMMYYYY(now);
+      if (timeEl) timeEl.textContent = formatTimeHHMM(now);
+    }
+
+    function startLiveClock() {
+      syncGlobalTime();
+      if (clockInterval) clearInterval(clockInterval);
+      clockInterval = setInterval(updateClockPreview, 1000);
+    }
+
+    // --- FIREBASE INITIALIZATION (SAFE GUARDED) ---
+    async function initFirebase() {
+      try {
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+          console.info('Firebase config tidak ditemukan, berjalan dalam mode Lokal + Google Sheets.');
+          return;
+        }
+        const firebaseConfig = typeof __firebase_config === 'string'
+          ? JSON.parse(__firebase_config)
+          : __firebase_config;
+
+        if (!firebaseConfig || !firebaseConfig.apiKey) return;
+
+        app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (auth) {
+          onAuthStateChanged(auth, (user) => {
+            currentUser = user;
+            firebaseReady = !!user;
+            if (firebaseReady) {
+              subscribeToFirestoreUsers();
+              subscribeToFirestoreSettings();
+              if (checkerProfile) {
+                subscribeToFirestoreRecords();
+                subscribeToFirestoreAssets();
+              }
+            }
+          });
+
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
+        }
+      } catch (err) {
+        console.warn('Firebase init skipped (offline/local mode):', err);
+        firebaseReady = false;
+      }
+    }
+
+    // --- LOCAL STORAGE LOADERS ---
+    function loadLocalUsers() {
+      try {
+        const saved = localStorage.getItem('ahu_user_database');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            userDatabase = parsed;
+            return;
+          }
+        }
+      } catch (e) {}
+      userDatabase = [...DEFAULT_USERS];
+      localStorage.setItem('ahu_user_database', JSON.stringify(userDatabase));
+    }
+
+    function saveLocalUsers() {
+      localStorage.setItem('ahu_user_database', JSON.stringify(userDatabase));
+    }
+
+    function loadLocalAssets() {
+      try {
+        const saved = localStorage.getItem('ahu_asset_database');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            assetDatabase = parsed;
+            return;
+          }
+        }
+      } catch (e) {}
+      assetDatabase = [...DEFAULT_ASSETS];
+      localStorage.setItem('ahu_asset_database', JSON.stringify(assetDatabase));
+    }
+
+    function saveLocalAssets() {
+      localStorage.setItem('ahu_asset_database', JSON.stringify(assetDatabase));
+    }
+
+    function loadLocalRecords() {
+      try {
+        const saved = localStorage.getItem('ahu_inspection_records');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) {
+            inspectionRecords = parsed;
+            return;
+          }
+        }
+      } catch (e) {}
+      inspectionRecords = [];
+    }
+
+    function saveLocalRecords() {
+      localStorage.setItem('ahu_inspection_records', JSON.stringify(inspectionRecords));
+    }
+
+    // --- FIRESTORE SUBSCRIPTIONS ---
+    function subscribeToFirestoreUsers() {
+      if (!firebaseReady || !db || !currentUser) return;
+      if (unsubscribeUsers) unsubscribeUsers();
+
+      const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'ahu_users');
+      unsubscribeUsers = onSnapshot(colRef, (snapshot) => {
+        if (!snapshot.empty) {
+          const list = [];
+          snapshot.forEach((d) => list.push({ id: d.id, ...d.data() }));
+          userDatabase = list;
+          saveLocalUsers();
+          renderUserList();
+        }
+      }, (err) => console.warn('Users sync warning:', err));
+    }
+
+    function subscribeToFirestoreAssets() {
+      if (!firebaseReady || !db || !currentUser) return;
+      if (unsubscribeAssets) unsubscribeAssets();
+
+      const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'ahu_assets');
+      unsubscribeAssets = onSnapshot(colRef, (snapshot) => {
+        if (!snapshot.empty) {
+          const list = [];
+          snapshot.forEach((d) => list.push({ id: d.id, ...d.data() }));
+          assetDatabase = list;
+          saveLocalAssets();
+          renderZoneTabCounts();
+          renderUnitDropdown(document.getElementById('ahu-unit-no').value);
+          renderAssetList();
+        }
+      }, (err) => console.warn('Assets sync warning:', err));
+    }
+
+    function subscribeToFirestoreRecords() {
+      if (!firebaseReady || !db || !currentUser) return;
+      if (unsubscribeFirestore) unsubscribeFirestore();
+
+      const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'ahu_inspections');
+      unsubscribeFirestore = onSnapshot(colRef, (snapshot) => {
+        const list = [];
+        snapshot.forEach((d) => list.push({ id: d.id, ...d.data() }));
+        list.sort((a, b) => (b.timestampMs || 0) - (a.timestampMs || 0));
+        if (list.length > 0) {
+          inspectionRecords = list;
+          saveLocalRecords();
+          renderHistoryTable();
+        }
+      }, (err) => console.warn('Records sync warning:', err));
+    }
+
+    function subscribeToFirestoreSettings() {
+      if (!firebaseReady || !db || !currentUser) return;
+      if (unsubscribeSettings) unsubscribeSettings();
+
+      const settingsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'ahu_settings', 'sheets_config');
+      unsubscribeSettings = onSnapshot(settingsDocRef, (docSnap) => {
+        if (docSnap.exists()) {
+          const data = docSnap.data();
+          if (data && data.webhookUrl) {
+            activeWebhookUrl = data.webhookUrl;
+            localStorage.setItem('ahu_gas_webhook_url', activeWebhookUrl);
+            updateWebhookStatusBadge();
+          }
+        }
+      }, (err) => console.warn('Settings sync warning:', err));
+    }
+
+    function getWebhookUrl() {
+      return activeWebhookUrl || localStorage.getItem('ahu_gas_webhook_url') || DEFAULT_GAS_WEBHOOK_URL;
+    }
+
+    // Validate Google Apps Script Web App URL format
+    function validateGasWebhookUrl(url) {
+      if (!url) {
+        return { valid: false, message: 'URL Webhook Google Sheets belum diisi.' };
+      }
+      if (url.includes('/macros/library/')) {
+        return {
+          valid: false,
+          message: 'URL salah: Anda menempel URL "Pustaka (Library)" (/macros/library/). Di Apps Script, pilih Terapkan → Deployment baru → pilih jenis "Aplikasi web" agar mendapatkan URL berakhiran /exec.'
+        };
+      }
+      if (url.endsWith('/dev')) {
+        return {
+          valid: false,
+          message: 'URL berakhiran /dev hanya untuk uji coba internal. Gunakan URL deployment resmi yang berakhiran /exec.'
+        };
+      }
+      if (!url.startsWith('https://script.google.com/macros/s/') || !url.endsWith('/exec')) {
+        return {
+          valid: false,
+          message: 'Format URL tidak sesuai. URL Aplikasi Web harus diawali "https://script.google.com/macros/s/" dan diakhiri "/exec".'
+        };
+      }
+      return { valid: true };
+    }
+
+    // Verified JSONP fallback (works from file://, blob:, and mobile browsers without CORS errors)
+    function sendViaJsonp(url, action, payloadObj) {
+      return new Promise((resolve) => {
+        const cbName = '__ahuGasCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+        const script = document.createElement('script');
+        let settled = false;
+
+        const cleanup = () => {
+          try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+          if (script.parentNode) script.parentNode.removeChild(script);
+        };
+
+        const timer = setTimeout(() => {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          resolve({
+            ok: false,
+            message: 'Timeout/Diblokir Google Apps Script. Pastikan Code.gs v2 sudah di-deploy sebagai "Versi baru" dengan akses "Siapa saja (Anyone)".'
+          });
+        }, 12000);
+
+        window[cbName] = (resp) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          cleanup();
+          if (resp && resp.status === 'success') {
+            resolve({
+              ok: true,
+              mode: 'jsonp',
+              row: resp.row || null,
+              message: resp.message || (resp.row ? `Tersimpan di baris ke-${resp.row}` : 'Berhasil terhubung ke Google Sheets!')
+            });
+          } else {
+            resolve({
+              ok: false,
+              message: (resp && resp.message) ? `Error Apps Script: ${resp.message}` : 'Gagal menyimpan data di Google Sheets.'
+            });
+          }
+        };
+
+        script.onerror = () => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          cleanup();
+          resolve({
+            ok: false,
+            message: 'Akses Web App ditolak atau belum menggunakan Code.gs v2. Klik "Cek di Browser" pada tab Admin untuk melihat detailnya.'
+          });
+        };
+
+        const sep = url.includes('?') ? '&' : '?';
+        const params = new URLSearchParams({
+          action: action,
+          callback: cbName
+        });
+        if (action === 'write') {
+          params.set('payload', JSON.stringify(payloadObj));
+        }
+
+        script.src = `${url}${sep}${params.toString()}`;
+        document.body.appendChild(script);
+      });
+    }
+
+    // Verified sender to Google Apps Script (POST first, then verified JSONP fallback; never fakes success)
+    async function sendToGoogleSheets(payload) {
+      const url = getWebhookUrl();
+      const validation = validateGasWebhookUrl(url);
+      if (!validation.valid) {
+        return { ok: false, message: validation.message };
+      }
+
+      const action = payload && payload.ping ? 'ping' : 'write';
+
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+
+        const rawText = await res.text();
+
+        // Detect Google login HTML page (happens if Web App access is not set to "Anyone / Siapa saja")
+        if (rawText.trim().startsWith('<!DOCTYPE') || rawText.includes('accounts.google.com') || rawText.includes('<html')) {
+          return {
+            ok: false,
+            message: 'Akses ditolak Google Apps Script (diminta login Google). Pastikan Deploy Web App diatur ke "Siapa saja (Anyone)".'
+          };
+        }
+
+        let parsed = null;
+        try {
+          parsed = JSON.parse(rawText);
+        } catch (parseErr) {
+          return {
+            ok: false,
+            message: 'Respons Apps Script bukan JSON valid. Pastikan Code.gs terbaru sudah di-deploy sebagai "Versi baru".'
+          };
+        }
+
+        if (parsed && parsed.status === 'success') {
+          return {
+            ok: true,
+            mode: 'cors',
+            row: parsed.row || null,
+            message: parsed.message || (parsed.row ? `Tersimpan di baris ke-${parsed.row}` : 'Berhasil terkirim ke Google Sheets!')
+          };
+        }
+
+        return {
+          ok: false,
+          message: (parsed && parsed.message) ? `Error Apps Script: ${parsed.message}` : 'Gagal menyimpan data di Google Sheets.'
+        };
+      } catch (corsErr) {
+        // Fallback to verified JSONP (works on file:// & strict CORS environments and reads actual server response)
+        return await sendViaJsonp(url, action, payload);
+      }
+    }
+
+    function showDiagnosticMessage(ok, message) {
+      const box = document.getElementById('webhook-diagnostic-box');
+      if (!box) return;
+      box.classList.remove('hidden');
+      if (ok) {
+        box.className = 'mt-2 p-3 rounded-xl border text-xs leading-relaxed bg-emerald-50 border-emerald-200 text-emerald-800 font-semibold';
+        box.innerHTML = `✅ <strong>Koneksi Terverifikasi:</strong> ${message}`;
+      } else {
+        box.className = 'mt-2 p-3 rounded-xl border text-xs leading-relaxed bg-red-50 border-red-200 text-red-800 font-medium';
+        box.innerHTML = `❌ <strong>Gagal Terhubung:</strong> ${message}`;
+      }
+    }
+
+    function updateWebhookStatusBadge() {
+      const url = getWebhookUrl();
+      const badge = document.getElementById('sheets-status-badge');
+      const inputEl = document.getElementById('gas-webhook-url');
+      if (inputEl && url) inputEl.value = url;
+
+      if (badge) {
+        if (url) {
+          badge.className = 'inline-flex items-center gap-1 text-emerald-400 font-semibold';
+          badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Sheets Terhubung';
+        } else {
+          badge.className = 'inline-flex items-center gap-1 text-amber-400 font-medium';
+          badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Sheets Belum Diatur';
+        }
+      }
+    }
+
+    document.getElementById('save-webhook-btn').addEventListener('click', async () => {
+      const rawUrl = document.getElementById('gas-webhook-url').value.trim();
+      if (rawUrl) {
+        const validation = validateGasWebhookUrl(rawUrl);
+        if (!validation.valid) {
+          showDiagnosticMessage(false, validation.message);
+          showToast(validation.message, 'error');
+          return;
+        }
+      }
+
+      const finalUrl = rawUrl || DEFAULT_GAS_WEBHOOK_URL;
+      activeWebhookUrl = finalUrl;
+      localStorage.setItem('ahu_gas_webhook_url', finalUrl);
+      updateWebhookStatusBadge();
+
+      if (firebaseReady && db && currentUser) {
+        try {
+          await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'ahu_settings', 'sheets_config'), {
+            webhookUrl: finalUrl,
+            updatedAt: new Date().toISOString()
+          });
+        } catch (err) {
+          console.warn('Cloud settings sync warning:', err);
+        }
+      }
+
+      showToast(rawUrl ? 'URL Google Sheets berhasil disimpan & disinkronkan untuk semua user!' : 'URL dikembalikan ke default sistem.', 'success');
+    });
+
+    document.getElementById('test-webhook-btn').addEventListener('click', async () => {
+      const url = getWebhookUrl();
+      if (!url) {
+        showToast('URL Webhook belum diisi.', 'warning');
+        return;
+      }
+      const btn = document.getElementById('test-webhook-btn');
+      const origHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<span>Menguji...</span>';
+
+      const result = await sendToGoogleSheets({ ping: true, checker: checkerProfile?.name || 'ADMIN' });
+      showDiagnosticMessage(result.ok, result.message);
+      if (result.ok) {
+        showToast(`Koneksi Berhasil! ${result.message}`, 'success');
+      } else {
+        showToast(result.message, 'error');
+      }
+
+      btn.disabled = false;
+      btn.innerHTML = origHtml;
+      lucide.createIcons({ root: btn });
+    });
+
+    document.getElementById('open-webhook-url-btn').addEventListener('click', () => {
+      const url = getWebhookUrl();
+      if (!url) {
+        showToast('URL Webhook belum diisi.', 'warning');
+        return;
+      }
+      window.open(url, '_blank', 'noopener,noreferrer');
+    });
+
+    document.getElementById('copy-gas-code-btn').addEventListener('click', () => {
+      const codeText = document.getElementById('gas-code-block').textContent;
+      const textarea = document.createElement('textarea');
+      textarea.value = codeText;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Kode Google Apps Script berhasil disalin!', 'success');
+      } catch (err) {
+        showToast('Gagal menyalin otomatis, silakan salin manual.', 'warning');
+      }
+      document.body.removeChild(textarea);
+    });
+
+    // --- AUTHENTICATION & SESSION MANAGEMENT ---
+    function loadSavedSession() {
+      try {
+        const saved = localStorage.getItem('ahu_checker_profile');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && parsed.name) {
+            enterMainApp(parsed, false);
+            return;
+          }
+        }
+      } catch (e) {}
+    }
+
+    function enterMainApp(profile, save = true) {
+      checkerProfile = {
+        name: String(profile.name).toUpperCase().trim(),
+        id: profile.id || 'Teknisi Lapangan',
+        role: profile.role === 'ADMIN' ? 'ADMIN' : 'CHECKER'
+      };
+
+      if (save) {
+        localStorage.setItem('ahu_checker_profile', JSON.stringify(checkerProfile));
+      }
+
+      isAdminAuthenticated = checkerProfile.role === 'ADMIN';
+
+      // Update Header & Form Previews
+      document.getElementById('header-checker-name').textContent = checkerProfile.name;
+      document.getElementById('header-checker-id').textContent = checkerProfile.id;
+      document.getElementById('form-checker-preview').textContent = checkerProfile.name;
+      document.getElementById('table-checker-header').textContent = checkerProfile.name;
+
+      // Switch Screen
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('app-screen').classList.remove('hidden');
+      document.getElementById('app-screen').classList.add('flex');
+
+      syncAdminAccessUI();
+      updateWebhookStatusBadge();
+      renderZoneTabCounts();
+      renderUnitDropdown('');
+      renderAssetList();
+      renderHistoryTable();
+      renderUserList();
+      startLiveClock();
+      window.switchAppTab('form');
+
+      if (firebaseReady) {
+        subscribeToFirestoreRecords();
+        subscribeToFirestoreAssets();
+        subscribeToFirestoreUsers();
+        subscribeToFirestoreSettings();
+      }
+    }
+
+    document.getElementById('field-login-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const inputName = document.getElementById('login-checker-name').value.trim().toUpperCase();
+      const inputPin = document.getElementById('login-checker-pin').value.trim();
+
+      if (!inputName || !inputPin) {
+        showToast('Masukkan Nama User dan PIN Login.', 'warning');
+        return;
+      }
+
+      const matchedUser = userDatabase.find(
+        (u) => u.name.toUpperCase() === inputName && String(u.pin) === String(inputPin)
+      );
+
+      if (!matchedUser) {
+        showToast('Nama User atau PIN tidak sesuai. Hubungi Admin untuk akses.', 'error');
+        return;
+      }
+
+      document.getElementById('login-checker-pin').value = '';
+      enterMainApp({
+        name: matchedUser.name,
+        id: matchedUser.empId || (matchedUser.role === 'ADMIN' ? 'SYSTEM ADMIN' : 'Field Checker'),
+        role: matchedUser.role
+      });
+      showToast(`Selamat datang, ${matchedUser.name}!`, 'success');
+    });
+
+    document.getElementById('google-login-btn').addEventListener('click', async () => {
+      if (!auth) {
+        showToast('Login Google belum dikonfigurasi pada mode ini. Gunakan Nama & PIN.', 'warning');
+        return;
+      }
+      try {
+        const provider = new GoogleAuthProvider();
+        const result = await signInWithPopup(auth, provider);
+        const user = result.user;
+        const displayName = (user.displayName || user.email?.split('@')[0] || 'USER').toUpperCase();
+        const matched = userDatabase.find((u) => u.name.toUpperCase() === displayName);
+        enterMainApp({
+          name: displayName,
+          id: user.email || 'Google Account',
+          role: matched ? matched.role : 'CHECKER'
+        });
+        showToast(`Berhasil login sebagai ${displayName}`, 'success');
+      } catch (err) {
+        showToast('Login Google dibatalkan atau tidak tersedia di browser ini.', 'warning');
+      }
+    });
+
+    document.getElementById('logout-btn').addEventListener('click', async () => {
+      const ok = await showConfirmModal({
+        title: 'Keluar dari Akun?',
+        message: `Anda login sebagai ${checkerProfile?.name}. Yakin ingin mengganti user?`,
+        confirmText: 'Ya, Keluar',
+        type: 'danger'
+      });
+      if (!ok) return;
+
+      localStorage.removeItem('ahu_checker_profile');
+      checkerProfile = null;
+      isAdminAuthenticated = false;
+      document.getElementById('app-screen').classList.add('hidden');
+      document.getElementById('app-screen').classList.remove('flex');
+      document.getElementById('login-screen').classList.remove('hidden');
+      showToast('Anda telah keluar.', 'info');
+    });
+
+    // --- ADMIN ACCESS CONTROL ---
+    function syncAdminAccessUI() {
+      const setupBtn = document.getElementById('nav-setup-tab-btn');
+      const navGrid = document.getElementById('bottom-nav-grid');
+      const roleBadge = document.getElementById('admin-role-badge');
+      const adminBtn = document.getElementById('admin-access-btn');
+      const adminLabel = document.getElementById('admin-btn-label');
+
+      if (isAdminAuthenticated) {
+        setupBtn.classList.remove('hidden');
+        setupBtn.classList.add('flex');
+        navGrid.classList.remove('grid-cols-3');
+        navGrid.classList.add('grid-cols-4');
+        roleBadge.classList.remove('hidden');
+        adminBtn.classList.add('text-amber-300', 'border-amber-500/50', 'bg-amber-500/10');
+        adminLabel.textContent = 'Admin Aktif';
+      } else {
+        setupBtn.classList.add('hidden');
+        setupBtn.classList.remove('flex');
+        navGrid.classList.remove('grid-cols-4');
+        navGrid.classList.add('grid-cols-3');
+        roleBadge.classList.add('hidden');
+        adminBtn.classList.remove('text-amber-300', 'border-amber-500/50', 'bg-amber-500/10');
+        adminLabel.textContent = 'Admin';
+
+        // If currently on setup tab, redirect back to form
+        if (!document.getElementById('tab-setup').classList.contains('hidden')) {
+          window.switchAppTab('form');
+        }
+      }
+      lucide.createIcons();
+    }
+
+    function openAdminPinModal() {
+      const modal = document.getElementById('admin-pin-modal');
+      const input = document.getElementById('admin-pin-input');
+      input.value = '';
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => input.focus(), 100);
+    }
+
+    function closeAdminPinModal() {
+      const modal = document.getElementById('admin-pin-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('admin-access-btn').addEventListener('click', () => {
+      if (isAdminAuthenticated) {
+        window.switchAppTab('setup');
+      } else {
+        openAdminPinModal();
+      }
+    });
+
+    document.getElementById('cancel-admin-pin-btn').addEventListener('click', closeAdminPinModal);
+
+    document.getElementById('admin-pin-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const enteredPin = document.getElementById('admin-pin-input').value.trim();
+      const validAdmin = userDatabase.find(
+        (u) => u.role === 'ADMIN' && String(u.pin) === String(enteredPin)
+      );
+
+      if (validAdmin) {
+        isAdminAuthenticated = true;
+        closeAdminPinModal();
+        syncAdminAccessUI();
+        window.switchAppTab('setup');
+        showToast(`Mode Admin aktif (${validAdmin.name})`, 'success');
+      } else {
+        showToast('PIN Admin salah! Silakan coba lagi.', 'error');
+        document.getElementById('admin-pin-input').value = '';
+        document.getElementById('admin-pin-input').focus();
+      }
+    });
+
+    document.getElementById('lock-admin-mode-btn').addEventListener('click', () => {
+      isAdminAuthenticated = false;
+      syncAdminAccessUI();
+      showToast('Akses Admin telah dikunci.', 'info');
+    });
+
+    // --- TAB NAVIGATION ---
+    window.switchAppTab = function (tabName) {
+      if (tabName === 'setup' && !isAdminAuthenticated) {
+        openAdminPinModal();
+        return;
+      }
+
+      const tabs = ['form', 'history', 'assets', 'setup'];
+      tabs.forEach((t) => {
+        const el = document.getElementById(`tab-${t}`);
+        if (el) {
+          if (t === tabName) el.classList.remove('hidden');
+          else el.classList.add('hidden');
+        }
+      });
+
+      document.querySelectorAll('.nav-tab-btn').forEach((btn) => {
+        const isActive = btn.dataset.tab === tabName;
+        if (isActive) {
+          btn.classList.add('text-blue-600', 'font-bold');
+          btn.classList.remove('text-slate-500', 'font-semibold');
+        } else {
+          btn.classList.remove('text-blue-600', 'font-bold');
+          btn.classList.add('text-slate-500', 'font-semibold');
+        }
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    document.querySelectorAll('.nav-tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => window.switchAppTab(btn.dataset.tab));
+    });
+
+    document.getElementById('quick-goto-asset-btn').addEventListener('click', () => {
+      closeUnitDropdown();
+      window.switchAppTab('assets');
+    });
+
+    // --- ZONE TABS & SEARCHABLE UNIT DROPDOWN ---
+    function renderZoneTabCounts() {
+      ZONES.forEach((zone) => {
+        const count = assetDatabase.filter((a) => a.zone === zone).length;
+        const badge = document.querySelector(`[data-count-zone="${zone}"]`);
+        if (badge) badge.textContent = count;
+      });
+    }
+
+    function setActiveQuickZone(zone) {
+      activeQuickZone = zone;
+      document.getElementById('active-zone-label').textContent = `Filter Zona: ${zone}`;
+      const unitInput = document.getElementById('ahu-unit-no');
+      unitInput.placeholder = `Ketik atau pilih unit Zona ${zone}...`;
+
+      // Clear selected unit if it does not belong to the newly chosen zone
+      const currentVal = unitInput.value.trim().toUpperCase();
+      if (currentVal) {
+        const existsInZone = assetDatabase.some(
+          (a) => a.zone === zone && a.name.toUpperCase() === currentVal
+        );
+        if (!existsInZone) {
+          unitInput.value = '';
+          document.getElementById('clear-unit-btn').classList.add('hidden');
+        }
+      }
+
+      document.querySelectorAll('.zone-tab-btn').forEach((btn) => {
+        const isSelected = btn.dataset.zone === zone;
+        const countBadge = btn.querySelector('.zone-count');
+        if (isSelected) {
+          btn.className = 'zone-tab-btn py-2 px-2 rounded-lg text-xs font-extrabold transition flex items-center justify-center gap-1 bg-blue-600 text-white shadow-sm';
+          if (countBadge) countBadge.className = 'zone-count text-[10px] px-1.5 py-0.2 rounded-full bg-white/20 text-white';
+        } else {
+          btn.className = 'zone-tab-btn py-2 px-2 rounded-lg text-xs font-extrabold transition flex items-center justify-center gap-1 text-slate-600 hover:bg-white/60';
+          if (countBadge) countBadge.className = 'zone-count text-[10px] px-1.5 py-0.2 rounded-full bg-slate-200 text-slate-700';
+        }
+      });
+
+      renderUnitDropdown(unitInput.value);
+    }
+
+    document.querySelectorAll('.zone-tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        setActiveQuickZone(btn.dataset.zone);
+      });
+    });
+
+    function openUnitDropdown() {
+      renderUnitDropdown(document.getElementById('ahu-unit-no').value);
+      document.getElementById('unit-dropdown-menu').classList.remove('hidden');
+      document.getElementById('dropdown-chevron-icon').classList.add('rotate-180');
+    }
+
+    function closeUnitDropdown() {
+      document.getElementById('unit-dropdown-menu').classList.add('hidden');
+      document.getElementById('dropdown-chevron-icon').classList.remove('rotate-180');
+    }
+
+    function renderUnitDropdown(query = '') {
+      const listEl = document.getElementById('unit-dropdown-list');
+      const countEl = document.getElementById('dropdown-match-count');
+      const q = query.trim().toLowerCase();
+
+      const filtered = assetDatabase.filter((a) => {
+        if (a.zone !== activeQuickZone) return false;
+        if (!q) return true;
+        return a.name.toLowerCase().includes(q) || (a.desc || '').toLowerCase().includes(q);
+      });
+
+      countEl.textContent = `${filtered.length} unit di Zona ${activeQuickZone}`;
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="p-4 text-center text-xs text-slate-400">
+            Tidak ada unit ditemukan di Zona <strong>${activeQuickZone}</strong>.
+          </div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((asset) => `
+        <button type="button" data-select-unit="${asset.name}" class="w-full px-4 py-3 text-left hover:bg-blue-50 active:bg-blue-100 flex items-center justify-between gap-2 transition">
+          <div class="min-w-0">
+            <div class="text-sm font-extrabold text-slate-900">${asset.name}</div>
+            <div class="text-[11px] text-slate-500 truncate">${asset.desc || 'Air Handling Unit'}</div>
+          </div>
+          <span class="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200 text-[10px] font-extrabold shrink-0">${asset.zone}</span>
+        </button>
+      `).join('');
+
+      listEl.querySelectorAll('[data-select-unit]').forEach((itemBtn) => {
+        itemBtn.addEventListener('click', () => {
+          const unitInput = document.getElementById('ahu-unit-no');
+          unitInput.value = itemBtn.dataset.selectUnit;
+          document.getElementById('clear-unit-btn').classList.remove('hidden');
+          closeUnitDropdown();
+        });
+      });
+    }
+
+    const unitInputEl = document.getElementById('ahu-unit-no');
+    unitInputEl.addEventListener('focus', openUnitDropdown);
+    unitInputEl.addEventListener('input', (e) => {
+      const val = e.target.value;
+      document.getElementById('clear-unit-btn').classList.toggle('hidden', !val);
+      openUnitDropdown();
+    });
+
+    document.getElementById('toggle-unit-dropdown-btn').addEventListener('click', () => {
+      const menu = document.getElementById('unit-dropdown-menu');
+      if (menu.classList.contains('hidden')) openUnitDropdown();
+      else closeUnitDropdown();
+    });
+
+    document.getElementById('clear-unit-btn').addEventListener('click', () => {
+      unitInputEl.value = '';
+      document.getElementById('clear-unit-btn').classList.add('hidden');
+      unitInputEl.focus();
+      openUnitDropdown();
+    });
+
+    document.addEventListener('click', (e) => {
+      const container = document.getElementById('unit-combobox-container');
+      if (container && !container.contains(e.target)) {
+        closeUnitDropdown();
+      }
+    });
+
+    // --- LIVE DELTA CALCULATIONS (ΔT & ΔP) ---
+    function updateDeltaCalculations() {
+      const tIn = parseFloat(document.getElementById('temp-in').value);
+      const tOut = parseFloat(document.getElementById('temp-out').value);
+      const dtVal = document.getElementById('delta-t-value');
+      const dtBox = document.getElementById('delta-t-box');
+
+      if (!isNaN(tIn) && !isNaN(tOut)) {
+        const diff = Math.abs(tOut - tIn).toFixed(1);
+        dtVal.textContent = `${diff} °C`;
+        const isNormal = parseFloat(diff) >= 2.5 && parseFloat(diff) <= 5.5;
+        dtBox.className = `mt-3 p-2.5 rounded-xl border flex items-center justify-between text-xs ${
+          isNormal ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-amber-50 border-amber-200 text-amber-800'
+        }`;
+      } else {
+        dtVal.textContent = '- °C';
+        dtBox.className = 'mt-3 p-2.5 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-between text-xs';
+      }
+
+      const pIn = parseFloat(document.getElementById('press-in').value);
+      const pOut = parseFloat(document.getElementById('press-out').value);
+      const dpVal = document.getElementById('delta-p-value');
+      const dpBox = document.getElementById('delta-p-box');
+
+      if (!isNaN(pIn) && !isNaN(pOut)) {
+        const diff = Math.abs(pOut - pIn).toFixed(2);
+        dpVal.textContent = `${diff} bar`;
+        const isNormal = parseFloat(diff) <= 1.2;
+        dpBox.className = `mt-3 p-2.5 rounded-xl border flex items-center justify-between text-xs ${
+          isNormal ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-amber-50 border-amber-200 text-amber-800'
+        }`;
+      } else {
+        dpVal.textContent = '- bar';
+        dpBox.className = 'mt-3 p-2.5 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-between text-xs';
+      }
+    }
+
+    ['temp-in', 'temp-out', 'press-in', 'press-out'].forEach((id) => {
+      document.getElementById(id).addEventListener('input', updateDeltaCalculations);
+    });
+
+    // --- VISUAL CHECK BUTTONS ---
+    function applyVisualButtonStyles(groupEl, selectedVal) {
+      groupEl.querySelectorAll('.vis-btn').forEach((btn) => {
+        const val = btn.dataset.val;
+        if (val === selectedVal) {
+          if (val === 'GOOD') {
+            btn.className = 'vis-btn py-2.5 rounded-lg text-xs font-extrabold border transition bg-emerald-600 text-white border-emerald-600 shadow-sm';
+          } else if (val === 'LESS') {
+            btn.className = 'vis-btn py-2.5 rounded-lg text-xs font-extrabold border transition bg-amber-500 text-white border-amber-500 shadow-sm';
+          } else if (val === 'BAD' || val === 'NO') {
+            btn.className = 'vis-btn py-2.5 rounded-lg text-xs font-extrabold border transition bg-red-600 text-white border-red-600 shadow-sm';
+          } else if (val === 'YES') {
+            btn.className = 'vis-btn py-2.5 rounded-lg text-xs font-extrabold border transition bg-blue-600 text-white border-blue-600 shadow-sm';
+          }
+        } else {
+          btn.className = 'vis-btn py-2.5 rounded-lg text-xs font-extrabold border transition bg-white text-slate-600 border-slate-300 hover:bg-slate-100';
+        }
+      });
+    }
+
+    document.querySelectorAll('[data-field]').forEach((groupEl) => {
+      const field = groupEl.dataset.field;
+      groupEl.querySelectorAll('.vis-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          visualState[field] = btn.dataset.val;
+          applyVisualButtonStyles(groupEl, btn.dataset.val);
+        });
+      });
+    });
+
+    document.getElementById('set-all-good-btn').addEventListener('click', () => {
+      Object.keys(visualState).forEach((field) => {
+        visualState[field] = field === 'damperOperation' ? 'YES' : 'GOOD';
+        const groupEl = document.querySelector(`[data-field="${field}"]`);
+        if (groupEl) applyVisualButtonStyles(groupEl, visualState[field]);
+      });
+      showToast('Semua Visual Check diatur ke GOOD / YES.', 'success');
+    });
+
+    // --- SUBMIT INSPECTION FORM ---
+    document.getElementById('ahu-inspection-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!checkerProfile) {
+        showToast('Sesi login tidak valid. Silakan login ulang.', 'error');
+        return;
+      }
+
+      const unitNo = document.getElementById('ahu-unit-no').value.trim().toUpperCase();
+      if (!unitNo) {
+        showToast('Pilih atau ketik AIR HANDLING UNIT NO. terlebih dahulu.', 'warning');
+        return;
+      }
+
+      const submitBtn = document.getElementById('submit-checklist-btn');
+      const origHtml = submitBtn.innerHTML;
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<span>Menyimpan & Mengirim...</span>';
+
+      const now = getGlobalNow();
+      const record = {
+        id: 'rec_' + Date.now(),
+        timestampMs: now.getTime(),
+        checker: checkerProfile.name,
+        date: formatDateDDMMYYYY(now),
+        time: formatTimeHHMM(now),
+        unitNo,
+        tempIn: document.getElementById('temp-in').value.trim(),
+        tempOut: document.getElementById('temp-out').value.trim(),
+        pressIn: document.getElementById('press-in').value.trim(),
+        pressOut: document.getElementById('press-out').value.trim(),
+        voltage: document.getElementById('meas-voltage').value.trim(),
+        currR: document.getElementById('curr-r').value.trim(),
+        currS: document.getElementById('curr-s').value.trim(),
+        currT: document.getElementById('curr-t').value.trim(),
+        frequency: document.getElementById('meas-freq').value.trim(),
+        noise: visualState.noise,
+        drain: visualState.drain,
+        coverAhu: visualState.coverAhu,
+        envHygiene: visualState.envHygiene,
+        filter: visualState.filter,
+        vBelt: visualState.vBelt,
+        damperCondition: visualState.damperCondition,
+        damperOperation: visualState.damperOperation,
+        remark: document.getElementById('remark-input').value.trim().toUpperCase(),
+        syncedToSheets: false
+      };
+
+      const syncResult = await sendToGoogleSheets(record);
+      record.syncedToSheets = syncResult.ok;
+
+      // Save locally & to Firestore
+      inspectionRecords.unshift(record);
+      saveLocalRecords();
+      renderHistoryTable();
+
+      if (firebaseReady && db && currentUser) {
+        try {
+          await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'ahu_inspections', record.id), record);
+        } catch (err) {
+          console.warn('Firestore save warning:', err);
+        }
+      }
+
+      // Reset form inputs
+      document.getElementById('ahu-inspection-form').reset();
+      document.getElementById('clear-unit-btn').classList.add('hidden');
+      updateDeltaCalculations();
+      Object.keys(visualState).forEach((field) => {
+        visualState[field] = field === 'damperOperation' ? 'YES' : 'GOOD';
+        const groupEl = document.querySelector(`[data-field="${field}"]`);
+        if (groupEl) applyVisualButtonStyles(groupEl, visualState[field]);
+      });
+
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = origHtml;
+      lucide.createIcons({ root: submitBtn });
+
+      if (record.syncedToSheets) {
+        showToast(`Data ${record.unitNo} (${record.time}) terkirim! ${syncResult.message}`, 'success');
+      } else {
+        showToast(`Tersimpan lokal (Pending). ${syncResult.message}`, 'error');
+      }
+    });
+
+    // --- HISTORY TABLE & CSV EXPORT ---
+    function getStatusPill(val) {
+      if (val === 'GOOD' || val === 'YES') {
+        return `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]">${val}</span>`;
+      }
+      if (val === 'LESS') {
+        return `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-bold text-[10px]">${val}</span>`;
+      }
+      return `<span class="px-1.5 py-0.5 rounded bg-red-100 text-red-800 font-bold text-[10px]">${val}</span>`;
+    }
+
+    function renderHistoryTable() {
+      const tbody = document.getElementById('history-table-body');
+      const total = inspectionRecords.length;
+      const synced = inspectionRecords.filter((r) => r.syncedToSheets).length;
+      const pending = total - synced;
+
+      document.getElementById('stat-total-records').textContent = total;
+      document.getElementById('stat-synced-records').textContent = synced;
+      document.getElementById('stat-pending-records').textContent = pending;
+
+      const navBadge = document.getElementById('nav-badge-count');
+      if (total > 0) {
+        navBadge.textContent = total > 99 ? '99+' : total;
+        navBadge.classList.remove('hidden');
+      } else {
+        navBadge.classList.add('hidden');
+      }
+
+      if (total === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="22" class="py-8 text-center text-slate-400 text-xs">
+              Belum ada data inspeksi tersimpan. Silakan input pada tab <strong>Input</strong>.
+            </td>
+          </tr>`;
+        return;
+      }
+
+      tbody.innerHTML = inspectionRecords.map((r) => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-2 py-2">
+            <div class="flex flex-col items-center gap-1.5">
+              ${r.syncedToSheets
+                ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold">Sheets ✓</span>'
+                : '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 text-[10px] font-bold">Pending</span>'}
+              <div class="flex items-center gap-1">
+                <button type="button" data-retry-record="${r.id}" class="px-2 py-0.5 rounded bg-blue-50 hover:bg-blue-100 text-[10px] font-bold text-blue-700 border border-blue-200 transition">
+                  ${r.syncedToSheets ? 'Kirim Ulang' : 'Kirim'}
+                </button>
+                <button type="button" data-delete-record="${r.id}" title="Hapus baris riwayat ini" class="px-2 py-0.5 rounded bg-red-50 hover:bg-red-100 text-[10px] font-bold text-red-600 border border-red-200 transition inline-flex items-center gap-0.5">
+                  <i data-lucide="trash-2" class="w-3 h-3"></i>
+                  <span>Hapus</span>
+                </button>
+              </div>
+            </div>
+          </td>
+          <td class="px-2.5 py-2 font-mono">${r.date}</td>
+          <td class="px-2 py-2 font-mono">${r.time}</td>
+          <td class="px-2.5 py-2 font-extrabold text-slate-900">${r.unitNo}</td>
+          <td class="px-2 py-2 font-mono">${r.tempIn}</td>
+          <td class="px-2 py-2 font-mono">${r.tempOut}</td>
+          <td class="px-2 py-2 font-mono">${r.pressIn}</td>
+          <td class="px-2 py-2 font-mono">${r.pressOut}</td>
+          <td class="px-2 py-2 font-mono">${r.voltage}</td>
+          <td class="px-2 py-2 font-mono">${r.currR}</td>
+          <td class="px-2 py-2 font-mono">${r.currS}</td>
+          <td class="px-2 py-2 font-mono">${r.currT}</td>
+          <td class="px-2 py-2 font-mono">${r.frequency}</td>
+          <td class="px-2 py-2">${getStatusPill(r.noise)}</td>
+          <td class="px-2 py-2">${getStatusPill(r.drain)}</td>
+          <td class="px-2 py-2">${getStatusPill(r.coverAhu)}</td>
+          <td class="px-2 py-2">${getStatusPill(r.envHygiene)}</td>
+          <td class="px-2 py-2">${getStatusPill(r.filter)}</td>
+          <td class="px-2 py-2">${getStatusPill(r.vBelt)}</td>
+          <td class="px-2 py-2">${getStatusPill(r.damperCondition)}</td>
+          <td class="px-2 py-2">${getStatusPill(r.damperOperation)}</td>
+          <td class="px-3 py-2 text-left font-semibold text-red-700">${r.remark || '-'}</td>
+        </tr>
+      `).join('');
+
+      lucide.createIcons({ root: tbody });
+
+      tbody.querySelectorAll('[data-retry-record]').forEach((btn) => {
+        btn.addEventListener('click', () => retrySingleRecord(btn.dataset.retryRecord, btn));
+      });
+
+      tbody.querySelectorAll('[data-delete-record]').forEach((btn) => {
+        btn.addEventListener('click', () => deleteSingleRecord(btn.dataset.deleteRecord));
+      });
+    }
+
+    async function deleteSingleRecord(recordId) {
+      const rec = inspectionRecords.find((r) => r.id === recordId);
+      if (!rec) return;
+
+      const ok = await showConfirmModal({
+        title: 'Hapus Riwayat Inspeksi?',
+        message: `Yakin ingin menghapus data unit ${rec.unitNo} (${rec.date} ${rec.time}) dari riwayat aplikasi? (Data yang sudah masuk di Google Sheets tidak ikut terhapus).`,
+        confirmText: 'Ya, Hapus',
+        type: 'danger'
+      });
+      if (!ok) return;
+
+      inspectionRecords = inspectionRecords.filter((r) => r.id !== recordId);
+      saveLocalRecords();
+
+      if (firebaseReady && db && currentUser) {
+        try {
+          await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'ahu_inspections', recordId));
+        } catch (err) {
+          console.warn('Firestore delete warning:', err);
+        }
+      }
+
+      renderHistoryTable();
+      showToast(`Riwayat unit ${rec.unitNo} (${rec.time}) berhasil dihapus.`, 'info');
+    }
+
+    async function retrySingleRecord(recordId, btnEl) {
+      const rec = inspectionRecords.find((r) => r.id === recordId);
+      if (!rec) return;
+
+      const origHtml = btnEl ? btnEl.innerHTML : '';
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.textContent = 'Mengirim...';
+      }
+
+      const res = await sendToGoogleSheets(rec);
+      if (res.ok) {
+        rec.syncedToSheets = true;
+        saveLocalRecords();
+        if (firebaseReady && db && currentUser) {
+          try {
+            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'ahu_inspections', rec.id), rec);
+          } catch (err) {
+            console.warn('Firestore update warning:', err);
+          }
+        }
+        renderHistoryTable();
+        showToast(`Data ${rec.unitNo} berhasil dikirim! ${res.message}`, 'success');
+      } else {
+        if (btnEl) {
+          btnEl.disabled = false;
+          btnEl.innerHTML = origHtml;
+        }
+        showToast(res.message, 'error');
+      }
+    }
+
+    document.getElementById('sync-all-pending-btn').addEventListener('click', async () => {
+      const pendingList = inspectionRecords.filter((r) => !r.syncedToSheets);
+      if (pendingList.length === 0) {
+        showToast('Semua data riwayat sudah terkirim ke Google Sheets.', 'info');
+        return;
+      }
+
+      const btn = document.getElementById('sync-all-pending-btn');
+      const origHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<span>Mengirim...</span>';
+
+      let successCount = 0;
+      for (const rec of pendingList) {
+        const res = await sendToGoogleSheets(rec);
+        if (res.ok) {
+          rec.syncedToSheets = true;
+          successCount++;
+          if (firebaseReady && db && currentUser) {
+            try {
+              await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'ahu_inspections', rec.id), rec);
+            } catch (err) {
+              console.warn('Firestore sync warning:', err);
+            }
+          }
+        }
+      }
+
+      saveLocalRecords();
+      renderHistoryTable();
+      btn.disabled = false;
+      btn.innerHTML = origHtml;
+      lucide.createIcons({ root: btn });
+
+      if (successCount > 0) {
+        showToast(`${successCount} dari ${pendingList.length} data pending berhasil dikirim ke Sheets.`, 'success');
+      } else {
+        showToast('Gagal mengirim data pending. Periksa koneksi Google Sheets di tab Admin.', 'error');
+      }
+    });
+
+    document.getElementById('export-csv-btn').addEventListener('click', () => {
+      if (inspectionRecords.length === 0) {
+        showToast('Belum ada data riwayat untuk diekspor.', 'warning');
+        return;
+      }
+
+      const headers = [
+        'DATE', 'TIME', 'AIR HANDLING UNIT NO.',
+        'TEMP IN (C)', 'TEMP OUT (C)',
+        'PRESS IN (bar)', 'PRESS OUT (bar)',
+        'VOLTAGE (V)', 'CURRENT R (A)', 'CURRENT S (A)', 'CURRENT T (A)', 'FREQUENCY (Hz)',
+        'NOISE', 'DRAIN', 'COVER AHU', 'ENVIRONMENT HYGIENE', 'FILTER', 'V-BELT',
+        'DAMPER CONDITION', 'DAMPER OPERATION', 'REMARK', 'CHECKER'
+      ];
+
+      const escapeCsv = (val) => {
+        const str = String(val ?? '');
+        if (str.includes(',') || str.includes('"') || str.includes('\n')) {
+          return `"${str.replace(/"/g, '""')}"`;
+        }
+        return str;
+      };
+
+      const rows = inspectionRecords.map((r) => [
+        r.date, r.time, r.unitNo,
+        r.tempIn, r.tempOut,
+        r.pressIn, r.pressOut,
+        r.voltage, r.currR, r.currS, r.currT, r.frequency,
+        r.noise, r.drain, r.coverAhu, r.envHygiene, r.filter, r.vBelt,
+        r.damperCondition, r.damperOperation, r.remark || '', r.checker
+      ].map(escapeCsv).join(','));
+
+      const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      const todayStamp = formatDateDDMMYYYY(getGlobalNow()).replace(/\//g, '-');
+      link.href = url;
+      link.download = `AHU_Inspection_${todayStamp}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast('File CSV berhasil diunduh!', 'success');
+    });
+
+    // --- DATABASE ASSET CRUD ---
+    function resetAssetForm() {
+      document.getElementById('asset-edit-id').value = '';
+      document.getElementById('asset-unit-name').value = '';
+      document.getElementById('asset-unit-zone').value = '2 D';
+      document.getElementById('asset-unit-desc').value = '';
+      document.getElementById('asset-form-title').textContent = 'Database Asset Unit AHU';
+      document.getElementById('save-asset-btn-text').textContent = 'Tambah Unit ke Database';
+      document.getElementById('cancel-edit-asset-btn').classList.add('hidden');
+    }
+
+    function renderAssetList() {
+      const container = document.getElementById('asset-list-container');
+      const badge = document.getElementById('total-assets-badge');
+      const searchQuery = (document.getElementById('asset-search-filter')?.value || '').trim().toLowerCase();
+
+      const filtered = assetDatabase.filter((a) => {
+        if (activeAssetFilterZone !== 'ALL' && a.zone !== activeAssetFilterZone) return false;
+        if (!searchQuery) return true;
+        return (
+          a.name.toLowerCase().includes(searchQuery) ||
+          a.zone.toLowerCase().includes(searchQuery) ||
+          (a.desc || '').toLowerCase().includes(searchQuery)
+        );
+      });
+
+      badge.textContent = filtered.length;
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="p-6 text-center text-xs text-slate-400">
+            Tidak ada unit AHU yang cocok dengan filter saat ini.
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map((asset) => `
+        <div class="p-3.5 flex items-center justify-between gap-3 hover:bg-slate-50 transition">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-extrabold text-slate-900">${asset.name}</span>
+              <span class="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200 text-[10px] font-extrabold">${asset.zone}</span>
+            </div>
+            <p class="text-xs text-slate-500 truncate mt-0.5">${asset.desc || 'Air Handling Unit'}</p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" data-edit-asset="${asset.id}" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-700 border border-slate-200 text-xs font-bold transition">
+              Edit
+            </button>
+            <button type="button" data-delete-asset="${asset.id}" class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-xs font-bold transition">
+              Hapus
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      container.querySelectorAll('[data-edit-asset]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const asset = assetDatabase.find((a) => a.id === btn.dataset.editAsset);
+          if (!asset) return;
+          document.getElementById('asset-edit-id').value = asset.id;
+          document.getElementById('asset-unit-name').value = asset.name;
+          document.getElementById('asset-unit-zone').value = asset.zone;
+          document.getElementById('asset-unit-desc').value = asset.desc || '';
+          document.getElementById('asset-form-title').textContent = `Edit Unit: ${asset.name}`;
+          document.getElementById('save-asset-btn-text').textContent = 'Simpan Perubahan Unit';
+          document.getElementById('cancel-edit-asset-btn').classList.remove('hidden');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+
+      container.querySelectorAll('[data-delete-asset]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const asset = assetDatabase.find((a) => a.id === btn.dataset.deleteAsset);
+          if (!asset) return;
+          const ok = await showConfirmModal({
+            title: 'Hapus Unit AHU?',
+            message: `Yakin ingin menghapus unit ${asset.name} (Zona ${asset.zone}) dari Database Asset?`,
+            confirmText: 'Ya, Hapus',
+            type: 'danger'
+          });
+          if (!ok) return;
+
+          assetDatabase = assetDatabase.filter((a) => a.id !== asset.id);
+          saveLocalAssets();
+          if (firebaseReady && db && currentUser) {
+            try {
+              await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'ahu_assets', asset.id));
+            } catch (err) {
+              console.warn('Firestore asset delete warning:', err);
+            }
+          }
+          renderZoneTabCounts();
+          renderUnitDropdown(document.getElementById('ahu-unit-no').value);
+          renderAssetList();
+          showToast(`Unit ${asset.name} dihapus.`, 'info');
+        });
+      });
+    }
+
+    document.getElementById('asset-crud-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const editId = document.getElementById('asset-edit-id').value.trim();
+      const name = document.getElementById('asset-unit-name').value.trim().toUpperCase();
+      const zone = document.getElementById('asset-unit-zone').value;
+      const desc = document.getElementById('asset-unit-desc').value.trim();
+
+      if (!name) {
+        showToast('Nama / Kode Unit AHU wajib diisi.', 'warning');
+        return;
+      }
+
+      const duplicate = assetDatabase.find(
+        (a) => a.name.toUpperCase() === name && a.id !== editId
+      );
+      if (duplicate) {
+        showToast(`Unit ${name} sudah terdaftar di Zona ${duplicate.zone}.`, 'warning');
+        return;
+      }
+
+      const assetObj = {
+        id: editId || 'asset_' + Date.now(),
+        name,
+        zone,
+        desc: desc || `Air Handling Unit Area ${zone}`
+      };
+
+      if (editId) {
+        const idx = assetDatabase.findIndex((a) => a.id === editId);
+        if (idx !== -1) assetDatabase[idx] = assetObj;
+      } else {
+        assetDatabase.push(assetObj);
+      }
+
+      saveLocalAssets();
+      if (firebaseReady && db && currentUser) {
+        try {
+          await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'ahu_assets', assetObj.id), assetObj);
+        } catch (err) {
+          console.warn('Firestore asset save warning:', err);
+        }
+      }
+
+      resetAssetForm();
+      renderZoneTabCounts();
+      renderUnitDropdown(document.getElementById('ahu-unit-no').value);
+      renderAssetList();
+      showToast(editId ? `Unit ${name} berhasil diperbarui.` : `Unit ${name} ditambahkan ke Zona ${zone}.`, 'success');
+    });
+
+    document.getElementById('cancel-edit-asset-btn').addEventListener('click', resetAssetForm);
+
+    document.getElementById('reset-default-assets-btn').addEventListener('click', async () => {
+      const ok = await showConfirmModal({
+        title: 'Reset Database Asset?',
+        message: 'Kembalikan daftar unit AHU ke daftar contoh bawaan (11 unit)?',
+        confirmText: 'Ya, Reset',
+        type: 'danger'
+      });
+      if (!ok) return;
+
+      assetDatabase = [...DEFAULT_ASSETS];
+      saveLocalAssets();
+      if (firebaseReady && db && currentUser) {
+        for (const item of assetDatabase) {
+          try {
+            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'ahu_assets', item.id), item);
+          } catch (err) {}
+        }
+      }
+      resetAssetForm();
+      renderZoneTabCounts();
+      renderUnitDropdown('');
+      renderAssetList();
+      showToast('Database Asset dipulihkan ke default.', 'success');
+    });
+
+    document.querySelectorAll('.asset-filter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeAssetFilterZone = btn.dataset.filterZone;
+        document.querySelectorAll('.asset-filter-btn').forEach((b) => {
+          if (b.dataset.filterZone === activeAssetFilterZone) {
+            b.className = 'asset-filter-btn px-3 py-1.5 rounded-lg text-xs font-extrabold bg-slate-900 text-white transition';
+          } else {
+            b.className = 'asset-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+          }
+        });
+        renderAssetList();
+      });
+    });
+
+    document.getElementById('asset-search-filter').addEventListener('input', renderAssetList);
+
+    // --- USER MANAGEMENT CRUD (ADMIN ONLY) ---
+    function resetUserForm() {
+      document.getElementById('user-edit-id').value = '';
+      document.getElementById('user-form-name').value = '';
+      document.getElementById('user-form-empid').value = '';
+      document.getElementById('user-form-pin').value = '';
+      document.getElementById('user-form-role').value = 'CHECKER';
+      document.getElementById('save-user-btn-text').textContent = 'Simpan User Baru';
+      document.getElementById('cancel-edit-user-btn').classList.add('hidden');
+    }
+
+    function renderUserList() {
+      const container = document.getElementById('user-list-container');
+      const badge = document.getElementById('total-users-badge');
+      if (!container || !badge) return;
+
+      badge.textContent = userDatabase.length;
+
+      container.innerHTML = userDatabase.map((u) => `
+        <div class="p-3.5 flex items-center justify-between gap-3 hover:bg-slate-50 transition">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-extrabold text-slate-900">${u.name}</span>
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold ${
+                u.role === 'ADMIN'
+                  ? 'bg-amber-100 text-amber-800 border border-amber-200'
+                  : 'bg-blue-50 text-blue-700 border border-blue-200'
+              }">${u.role}</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">
+              ${u.empId || 'Teknisi Lapangan'} • PIN: <span class="font-mono font-bold text-slate-700">${u.pin}</span>
+            </p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" data-edit-user="${u.id}" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-amber-50 text-slate-700 hover:text-amber-700 border border-slate-200 text-xs font-bold transition">
+              Edit
+            </button>
+            <button type="button" data-delete-user="${u.id}" class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-xs font-bold transition">
+              Hapus
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      container.querySelectorAll('[data-edit-user]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const user = userDatabase.find((u) => u.id === btn.dataset.editUser);
+          if (!user) return;
+          document.getElementById('user-edit-id').value = user.id;
+          document.getElementById('user-form-name').value = user.name;
+          document.getElementById('user-form-empid').value = user.empId || '';
+          document.getElementById('user-form-pin').value = user.pin;
+          document.getElementById('user-form-role').value = user.role;
+          document.getElementById('save-user-btn-text').textContent = 'Simpan Perubahan User';
+          document.getElementById('cancel-edit-user-btn').classList.remove('hidden');
+        });
+      });
+
+      container.querySelectorAll('[data-delete-user]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const user = userDatabase.find((u) => u.id === btn.dataset.deleteUser);
+          if (!user) return;
+
+          if (user.role === 'ADMIN') {
+            const adminCount = userDatabase.filter((u) => u.role === 'ADMIN').length;
+            if (adminCount <= 1) {
+              showToast('Tidak dapat menghapus akun ADMIN terakhir.', 'error');
+              return;
+            }
+          }
+
+          const ok = await showConfirmModal({
+            title: 'Hapus Akun User?',
+            message: `Yakin ingin menghapus akun ${user.name} (${user.role})?`,
+            confirmText: 'Ya, Hapus',
+            type: 'danger'
+          });
+          if (!ok) return;
+
+          userDatabase = userDatabase.filter((u) => u.id !== user.id);
+          saveLocalUsers();
+          if (firebaseReady && db && currentUser) {
+            try {
+              await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'ahu_users', user.id));
+            } catch (err) {
+              console.warn('Firestore user delete warning:', err);
+            }
+          }
+          renderUserList();
+          showToast(`Akun ${user.name} dihapus.`, 'info');
+        });
+      });
+    }
+
+    document.getElementById('user-crud-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const editId = document.getElementById('user-edit-id').value.trim();
+      const name = document.getElementById('user-form-name').value.trim().toUpperCase();
+      const empId = document.getElementById('user-form-empid').value.trim();
+      const pin = document.getElementById('user-form-pin').value.trim();
+      const role = document.getElementById('user-form-role').value === 'ADMIN' ? 'ADMIN' : 'CHECKER';
+
+      if (!name || pin.length < 4) {
+        showToast('Nama wajib diisi dan PIN minimal 4 digit.', 'warning');
+        return;
+      }
+
+      const duplicate = userDatabase.find(
+        (u) => u.name.toUpperCase() === name && u.id !== editId
+      );
+      if (duplicate) {
+        showToast(`Nama user ${name} sudah terdaftar.`, 'warning');
+        return;
+      }
+
+      if (editId) {
+        const existing = userDatabase.find((u) => u.id === editId);
+        if (existing && existing.role === 'ADMIN' && role !== 'ADMIN') {
+          const adminCount = userDatabase.filter((u) => u.role === 'ADMIN').length;
+          if (adminCount <= 1) {
+            showToast('Minimal harus ada 1 akun dengan peran ADMIN.', 'error');
+            return;
+          }
+        }
+      }
+
+      const userObj = {
+        id: editId || 'usr_' + Date.now(),
+        name,
+        empId: empId || (role === 'ADMIN' ? 'SYSTEM ADMIN' : 'Field Checker'),
+        pin,
+        role
+      };
+
+      if (editId) {
+        const idx = userDatabase.findIndex((u) => u.id === editId);
+        if (idx !== -1) userDatabase[idx] = userObj;
+      } else {
+        userDatabase.push(userObj);
+      }
+
+      saveLocalUsers();
+      if (firebaseReady && db && currentUser) {
+        try {
+          await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'ahu_users', userObj.id), userObj);
+        } catch (err) {
+          console.warn('Firestore user save warning:', err);
+        }
+      }
+
+      resetUserForm();
+      renderUserList();
+      showToast(editId ? `Data user ${name} diperbarui.` : `User ${name} (${role}) berhasil ditambahkan.`, 'success');
+    });
+
+    document.getElementById('cancel-edit-user-btn').addEventListener('click', resetUserForm);
+
+    // --- BOOTSTRAP APPLICATION ---
+    loadLocalUsers();
+    loadLocalAssets();
+    loadLocalRecords();
+    loadSavedSession();
+    initFirebase();
+  </script>
+</body>
+</html>
