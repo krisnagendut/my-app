@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Approval Material/Alat - PT. MAYORA</title>
+  <title>Approval Material/Alat - PT. ALAM RAYA ELYNDO</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -14,7 +14,6 @@
       font-size: 11px;
     }
 
-    /* Toolbar UI (Disembunyikan saat cetak) */
     .toolbar {
       max-width: 210mm;
       margin: 0 auto 12px auto;
@@ -52,7 +51,6 @@
     .btn-light:hover { background: #cbd5e1; }
     .btn-tab.active { background: #0ea5e9; color: #fff; }
 
-    /* Banner Mode Edit */
     .edit-banner {
       max-width: 210mm;
       margin: 0 auto 10px auto;
@@ -68,11 +66,9 @@
     }
     .edit-banner.show { display: flex; }
 
-    /* Container Tab */
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
 
-    /* Lembar Dokumen A4 dengan Bingkai Terpadu */
     .page-wrapper {
       max-width: 210mm;
       margin: 0 auto;
@@ -87,7 +83,6 @@
       border-collapse: collapse;
     }
 
-    /* Tabel Kop & Header */
     table.doc-table {
       width: 100%;
       border-collapse: collapse;
@@ -104,7 +99,8 @@
       background: #fff;
       font-weight: 700;
       text-align: center;
-      font-size: 10px;
+      font-size: 9.5px;
+      line-height: 1.15;
     }
     .no-outer-left { border-left: none !important; }
     .no-outer-right { border-right: none !important; }
@@ -133,13 +129,11 @@
       border: none;
       background: transparent;
       font-family: inherit;
-      font-size: 10.5px;
+      font-size: 10px;
       color: #000;
       outline: none;
     }
-    .doc-input:focus, .doc-textarea:focus {
-      background: #fef9c3;
-    }
+    .doc-input:focus, .doc-textarea:focus { background: #fef9c3; }
     .doc-textarea {
       resize: vertical;
       min-height: 22px;
@@ -161,53 +155,17 @@
       vertical-align: top;
       font-size: 10.5px;
     }
-    .eval-grid td.eval-left {
-      border-right: 1px solid #000;
-      border-left: none;
-    }
-    .eval-grid td.eval-right {
-      border-right: none;
-    }
-    .eval-title {
-      font-weight: 700;
-      text-decoration: underline;
-      margin-bottom: 5px;
-      font-size: 10.5px;
-    }
-    .check-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin-bottom: 4px;
-    }
-    .check-row input[type="checkbox"] {
-      width: 13px;
-      height: 13px;
-      accent-color: #000;
-      cursor: pointer;
-    }
+    .eval-grid td.eval-left { border-right: 1px solid #000; border-left: none; }
+    .eval-grid td.eval-right { border-right: none; }
+    .eval-title { font-weight: 700; text-decoration: underline; margin-bottom: 5px; font-size: 10.5px; }
+    .check-row { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+    .check-row input[type="checkbox"] { width: 13px; height: 13px; accent-color: #000; cursor: pointer; }
 
-    .notes-box {
-      padding: 6px 8px;
-      border-bottom: 1px solid #000;
-    }
-    .notes-box .notes-label {
-      font-weight: 700;
-      margin-bottom: 3px;
-      font-size: 10.5px;
-    }
+    .notes-box { padding: 6px 8px; border-bottom: 1px solid #000; }
+    .notes-box .notes-label { font-weight: 700; margin-bottom: 3px; font-size: 10.5px; }
 
-    .sign-header {
-      padding: 4px 8px;
-      font-weight: 700;
-      font-size: 10.5px;
-      border-bottom: 1px solid #000;
-    }
-    table.sign-table {
-      width: 100%;
-      border-collapse: collapse;
-      table-layout: fixed;
-    }
+    .sign-header { padding: 4px 8px; font-weight: 700; font-size: 10.5px; border-bottom: 1px solid #000; }
+    table.sign-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
     table.sign-table td {
       text-align: center;
       vertical-align: top;
@@ -219,7 +177,6 @@
     .sign-space { height: 52px; }
     .sign-name { font-weight: 700; text-decoration: underline; margin-bottom: 2px; }
 
-    /* Baris Rekap Spreadsheet */
     .rekap-card {
       max-width: 210mm;
       margin: 0 auto;
@@ -228,17 +185,8 @@
       border-radius: 6px;
       box-shadow: 0 2px 10px rgba(0,0,0,0.08);
     }
-    .rekap-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 10px;
-      font-size: 12px;
-    }
-    .rekap-table th, .rekap-table td {
-      border: 1px solid #cbd5e1;
-      padding: 6px 8px;
-      text-align: left;
-    }
+    .rekap-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12px; }
+    .rekap-table th, .rekap-table td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; }
     .rekap-table th { background: #f8fafc; font-weight: 700; }
 
     .config-box {
@@ -259,45 +207,16 @@
       font-size: 12px;
     }
 
-    .status-pill {
-      display: inline-block;
-      padding: 2px 7px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 600;
-    }
+    .status-pill { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 600; }
     .pill-ok { background: #dcfce7; color: #166534; }
     .pill-warn { background: #fef3c7; color: #92400e; }
+    .del-btn { background: transparent; border: none; color: #dc2626; cursor: pointer; font-size: 13px; font-weight: bold; }
 
-    .del-btn {
-      background: transparent;
-      border: none;
-      color: #dc2626;
-      cursor: pointer;
-      font-size: 13px;
-      font-weight: bold;
-    }
-
-    @page {
-      size: A4 portrait;
-      margin: 8mm;
-    }
+    @page { size: A4 portrait; margin: 8mm; }
     @media print {
-      body {
-        background: #fff !important;
-        padding: 0 !important;
-        font-size: 10px !important;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-      }
+      body { background: #fff !important; padding: 0 !important; font-size: 10px !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       .no-print, .toolbar, .edit-banner { display: none !important; }
-      .page-wrapper {
-        max-width: 100% !important;
-        width: 100% !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        box-shadow: none !important;
-      }
+      .page-wrapper { max-width: 100% !important; width: 100% !important; margin: 0 !important; padding: 0 !important; box-shadow: none !important; }
       .tab-panel { display: none !important; }
       #tab-form { display: block !important; }
       .col-action { display: none !important; }
@@ -311,7 +230,6 @@
 </head>
 <body>
 
-  <!-- TOOLBAR NAVIGASI -->
   <div class="toolbar no-print">
     <div class="toolbar-group">
       <button type="button" class="btn btn-light btn-tab active" onclick="switchTab('form', this)">Form / Cetak</button>
@@ -326,18 +244,14 @@
     </div>
   </div>
 
-  <!-- BANNER MODE EDIT / UPDATE -->
   <div id="editBanner" class="edit-banner no-print">
-    <span id="editBannerText">Sedang mengedit baris rekap lama. Klik simpan untuk memperbarui baris tersebut.</span>
-    <button type="button" class="btn btn-light" style="padding:3px 8px;font-size:11px;" onclick="resetModeBaru()">Batal Edit (Simpan Sebagai Baru)</button>
+    <span id="editBannerText">Sedang mengedit baris rekap lama.</span>
+    <button type="button" class="btn btn-light" style="padding:3px 8px;font-size:11px;" onclick="resetModeBaru()">Batal Edit</button>
   </div>
 
-  <!-- TAB 1: FORM INPUT & CETAK -->
   <div id="tab-form" class="tab-panel active">
     <div class="page-wrapper" id="printableArea">
       <div class="doc-master-frame">
-
-        <!-- KOP DOKUMEN -->
         <table class="doc-table">
           <colgroup>
             <col style="width: 22%;">
@@ -346,22 +260,17 @@
           </colgroup>
           <tr>
             <td rowspan="3" class="logo-cell no-outer-left no-outer-top">
-              <img id="logoKiriImg" alt="MAYORA" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 64'><circle cx='30' cy='18' r='10' fill='%23dc2626'/><path d='M10 30 Q20 26 28 34 L28 52 L10 52 Z' fill='%23dc2626'/><path d='M50 30 Q40 26 32 34 L32 52 L50 52 Z' fill='%23dc2626'/><text x='60' y='44' font-family='Georgia,serif' font-size='28' font-weight='bold' fill='%23dc2626' letter-spacing='1'>MAYORA</text></svg>" />
+              <img id="logoKiriImg" alt="LOGO KIRI" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 64'><circle cx='30' cy='18' r='10' fill='%23dc2626'/><path d='M10 30 Q20 26 28 34 L28 52 L10 52 Z' fill='%23dc2626'/><path d='M50 30 Q40 26 32 34 L32 52 L50 52 Z' fill='%23dc2626'/><text x='60' y='44' font-family='Georgia,serif' font-size='28' font-weight='bold' fill='%23dc2626' letter-spacing='1'>MAYORA</text></svg>" />
             </td>
-            <td class="title-main no-outer-top">PT. MAYORA</td>
+            <td class="title-main no-outer-top">PT. ALAM RAYA ELYNDO</td>
             <td rowspan="3" class="logo-cell no-outer-right no-outer-top">
-              <img id="logoKananImg" alt="LALAMOVE" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 64'><polygon points='12,24 38,32 22,40' fill='%23000'/><polygon points='26,14 42,29 29,30' fill='%23000'/><polygon points='28,39 38,52 18,48' fill='%23000'/><text x='50' y='42' font-family='Arial,sans-serif' font-size='26' font-style='italic' font-weight='bold' fill='%23000'>LALAMOVE</text></svg>" />
+              <img id="logoKananImg" alt="LOGO KANAN" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 64'><polygon points='12,24 38,32 22,40' fill='%23000'/><polygon points='26,14 42,29 29,30' fill='%23000'/><polygon points='28,39 38,52 18,48' fill='%23000'/><text x='50' y='42' font-family='Arial,sans-serif' font-size='26' font-style='italic' font-weight='bold' fill='%23000'>LALAMOVE</text></svg>" />
             </td>
           </tr>
-          <tr>
-            <td class="title-sub">FORMULIR MUTU, K3 &amp; LINGKUNGAN LAPANGAN</td>
-          </tr>
-          <tr>
-            <td class="title-doc">APPROVAL MATERIAL/ALAT</td>
-          </tr>
+          <tr><td class="title-sub">FORMULIR MUTU, K3 &amp; LINGKUNGAN LAPANGAN</td></tr>
+          <tr><td class="title-doc">APPROVAL MATERIAL/ALAT</td></tr>
         </table>
 
-        <!-- METADATA DOKUMEN -->
         <table class="doc-table">
           <colgroup>
             <col style="width: 11%;">
@@ -389,20 +298,20 @@
           </tr>
         </table>
 
-        <!-- TABEL UTAMA MATERIAL -->
         <table class="doc-table" id="materialTable">
           <colgroup>
-            <col style="width: 4%;">
-            <col style="width: 24%;">
-            <col style="width: 17%;">
+            <col style="width: 4.5%;">
+            <col style="width: 22%;">
+            <col style="width: 15.5%;">
             <col style="width: 6.5%;">
             <col style="width: 6.5%;">
-            <col style="width: 6%;">
+            <col style="width: 6.5%;">
             <col style="width: 5.5%;">
             <col style="width: 5.5%;">
             <col style="width: 8%;">
-            <col style="width: 9%;">
-            <col style="width: 8%;">
+            <col style="width: 8.5%;">
+            <col style="width: 8.5%;">
+            <col style="width: 3.5%;">
           </colgroup>
           <thead>
             <tr>
@@ -415,7 +324,7 @@
               <th rowspan="2">QTY</th>
               <th colspan="2">PRICE/HARGA</th>
               <th rowspan="2" class="no-outer-right">KETERANGAN</th>
-              <th rowspan="2" class="col-action no-outer-right" style="width: 28px;"></th>
+              <th rowspan="2" class="col-action no-outer-right"></th>
             </tr>
             <tr>
               <th>READY</th>
@@ -438,7 +347,6 @@
           </tfoot>
         </table>
 
-        <!-- EVALUASI -->
         <table class="eval-grid">
           <colgroup>
             <col style="width: 56%;">
@@ -468,29 +376,18 @@
             </td>
             <td class="eval-right">
               <div class="eval-title">STATUS MATERIAL :</div>
-              <div class="check-row">
-                <input type="checkbox" id="statusDisetujui" />
-                <label for="statusDisetujui">DISETUJUI</label>
-              </div>
-              <div class="check-row">
-                <input type="checkbox" id="statusCatatan" />
-                <label for="statusCatatan">DITERIMA DENGAN CATATAN</label>
-              </div>
-              <div class="check-row">
-                <input type="checkbox" id="statusDitolak" />
-                <label for="statusDitolak">DITOLAK</label>
-              </div>
+              <div class="check-row"><input type="checkbox" id="statusDisetujui" /><label for="statusDisetujui">DISETUJUI</label></div>
+              <div class="check-row"><input type="checkbox" id="statusCatatan" /><label for="statusCatatan">DITERIMA DENGAN CATATAN</label></div>
+              <div class="check-row"><input type="checkbox" id="statusDitolak" /><label for="statusDitolak">DITOLAK</label></div>
             </td>
           </tr>
         </table>
 
-        <!-- CATATAN -->
         <div class="notes-box">
           <div class="notes-label">CATATAN :</div>
           <textarea id="catatanDok" class="doc-textarea" rows="3" placeholder="Tuliskan catatan pemeriksaan atau persetujuan material di sini..."></textarea>
         </div>
 
-        <!-- PENGESAHAN DAN PERSETUJUAN -->
         <div class="sign-header">PENGESAHAN DAN PERSETUJUAN :</div>
         <table class="sign-table">
           <colgroup>
@@ -502,15 +399,15 @@
             <td>
               <div class="fw-bold">Disetujui</div>
               <div>PEMBERI TUGAS</div>
-              <div class="fw-bold">PT. MAYORA</div>
+              <div class="fw-bold">PT. ANGKASA PURA INDONESIA</div>
               <div class="sign-space"></div>
-              <input id="signNama1" class="doc-input text-center sign-name" value="PURWANTO" />
+              <input id="signNama1" class="doc-input text-center sign-name" value="EKO ARIYANTO" />
               <input id="signJab1" class="doc-input text-center" value="DEPARTEMENT HEAD" />
             </td>
             <td>
               <div class="fw-bold">Diperiksa</div>
               <div>PEMBERI TUGAS</div>
-              <div class="fw-bold">PT. MAYORA</div>
+              <div class="fw-bold">PT. ANGKASA PURA INDONESIA</div>
               <div class="sign-space"></div>
               <input id="signNama2" class="doc-input text-center sign-name" value="" placeholder=".........................." />
               <input id="signJab2" class="doc-input text-center" value="SUPERVISOR" />
@@ -518,19 +415,17 @@
             <td>
               <div class="fw-bold">Diajukan</div>
               <div>KONTRAKTOR PELAKSANA</div>
-              <div class="fw-bold">PT. LAMUEL JAYA ABADI</div>
+              <div class="fw-bold">PT. ALAM RAYA ELYNDO</div>
               <div class="sign-space"></div>
-              <input id="signNama3" class="doc-input text-center sign-name" value="HERMAWAN" />
+              <input id="signNama3" class="doc-input text-center sign-name" value="ABDURAHMAN" />
               <input id="signJab3" class="doc-input text-center" value="ENGINEERING MANAGER" />
             </td>
           </tr>
         </table>
-
       </div>
     </div>
   </div>
 
-  <!-- TAB 2: REKAP SPREADSHEET -->
   <div id="tab-rekap" class="tab-panel no-print">
     <div class="rekap-card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
@@ -563,31 +458,19 @@
     </div>
   </div>
 
-  <!-- TAB 3: SETUP GOOGLE SHEETS & LOGO -->
   <div id="tab-setup" class="tab-panel no-print">
     <div class="rekap-card">
       <h3 style="font-size:15px; margin-bottom:10px;">Pengaturan Google Sheets &amp; Logo</h3>
-
       <div class="config-box">
         <strong>1. URL Web App Google Apps Script (/exec)</strong>
         <input type="text" id="webAppUrlInput" placeholder="https://script.google.com/macros/s/AKfycb.../exec" />
         <button type="button" class="btn btn-primary" onclick="simpanWebAppUrl()">Simpan URL</button>
-        <p style="margin-top:8px; color:#475569;">
-          Saat URL diisi, setiap klik <b>Simpan &amp; Kirim Sheets</b> otomatis menambah baris baru atau <b>memperbarui baris lama</b> (jika Anda membuka data via tombol <b>Muat ke Form</b>).
-        </p>
       </div>
-
       <div class="config-box">
-        <strong>2. Ganti Logo Kop Dokumen (Tersimpan Otomatis sebagai Base64)</strong>
+        <strong>2. Ganti Logo Kop Dokumen (Base64)</strong>
         <div style="display:flex; gap:16px; flex-wrap:wrap; margin-top:8px;">
-          <div>
-            <label>Logo Kiri (MAYORA):</label><br />
-            <input type="file" accept="image/*" onchange="uploadLogo(event, 'kiri')" />
-          </div>
-          <div>
-            <label>Logo Kanan (LALAMOVE):</label><br />
-            <input type="file" accept="image/*" onchange="uploadLogo(event, 'kanan')" />
-          </div>
+          <div><label>Logo Kiri:</label><br /><input type="file" accept="image/*" onchange="uploadLogo(event, 'kiri')" /></div>
+          <div><label>Logo Kanan:</label><br /><input type="file" accept="image/*" onchange="uploadLogo(event, 'kanan')" /></div>
         </div>
         <button type="button" class="btn btn-light" style="margin-top:8px;" onclick="resetLogo()">Reset Logo Default</button>
       </div>
@@ -602,8 +485,7 @@
 
     const DEFAULT_ITEMS = [
       { material: 'PIPA REFFRIGERANT Dia. 1/2", 1/4"', spec: 'RIIFO/MULTILAYER SET ISULASI', status: 'READY', sat: 'Mtr', boq: 40, qty: 40, harga: 123561, total: 4942440, ket: '' },
-      { material: 'DOUBLE NAPLE MULTILAYER
-1/2 4 PCS, 1/2 4 PCS', spec: 'RIIFO/Dia. 1/2", 1/4"', status: 'INDENT', sat: 'Pcs', boq: 8, qty: 8, harga: 112856, total: 902850, ket: '' },
+      { material: 'DOUBLE NAPLE MULTILAYER\n1/2 4 PCS, 1/2 4 PCS', spec: 'RIIFO/Dia. 1/2", 1/4"', status: 'INDENT', sat: 'Pcs', boq: 8, qty: 8, harga: 112856, total: 902850, ket: '' },
       { material: 'KABEL NYY', spec: 'SUPREME/3x1.5', status: 'READY', sat: 'Mtr', boq: 20, qty: 20, harga: 0, total: 0, ket: '' },
       { material: 'PIPA PVC', spec: 'LOKAL/3/4', status: 'READY', sat: 'Btg', boq: 6, qty: 6, harga: 0, total: 0, ket: '' },
       { material: 'ELBOW PVC', spec: 'LOKAL/3/4', status: 'READY', sat: 'Pcs', boq: 10, qty: 10, harga: 0, total: 0, ket: '' },
@@ -616,13 +498,32 @@
     let editingRowIndex = null;
     let editingLocalIdx = null;
 
-    function formatRupiah(n) {
-      const num = Number(String(n || 0).replace(/[^0-9.-]/g, '')) || 0;
-      return num.toLocaleString('id-ID');
+    // Parser angka aman untuk format id-ID (titik = ribuan, koma = desimal)
+    function parseAngka(v) {
+      if (typeof v === 'number') return Number.isFinite(v) ? v : 0;
+      let s = String(v ?? '').trim();
+      if (!s) return 0;
+      s = s.replace(/[^\d.,-]/g, '');
+      if (!s) return 0;
+      if (s.includes('.') && s.includes(',')) {
+        s = s.replace(/\./g, '').replace(',', '.');
+      } else if (s.includes('.')) {
+        if (/^-?\d{1,3}(\.\d{3})+$/.test(s)) {
+          s = s.replace(/\./g, '');
+        }
+      } else if (s.includes(',')) {
+        if (/^-?\d{1,3}(,\d{3})+$/.test(s)) {
+          s = s.replace(/,/g, '');
+        } else {
+          s = s.replace(',', '.');
+        }
+      }
+      const num = Number(s);
+      return Number.isFinite(num) ? num : 0;
     }
 
-    function parseAngka(v) {
-      return Number(String(v || 0).replace(/[^0-9.-]/g, '')) || 0;
+    function formatRupiah(n) {
+      return Math.round(parseAngka(n)).toLocaleString('id-ID');
     }
 
     function escapeHtml(str) {
@@ -672,6 +573,7 @@
     function createRowHtml(item, index) {
       const isReady = item.status === 'READY';
       const isIndent = item.status === 'INDENT';
+      const qtyVal = item.qty ?? item.boq ?? '';
       return `
         <tr>
           <td class="no-outer-left text-center row-no">${index + 1}</td>
@@ -681,9 +583,9 @@
           <td class="text-center"><input type="checkbox" class="item-indent" ${isIndent ? 'checked' : ''} onchange="toggleRowStatus(this, 'INDENT')" /></td>
           <td><input type="text" class="doc-input text-center item-sat" value="${escapeHtml(item.sat || '')}" /></td>
           <td><input type="number" class="doc-input text-center item-boq" value="${item.boq || ''}" oninput="hitungUlangTotal()" /></td>
-          <td><input type="number" class="doc-input text-center item-qty" value="${item.qty || ''}" oninput="hitungRowTotal(this)" /></td>
-          <td><input type="number" class="doc-input text-right item-harga" value="${item.harga || 0}" oninput="hitungRowTotal(this)" /></td>
-          <td><input type="text" class="doc-input text-right item-total" value="${formatRupiah(item.total || 0)}" onchange="hitungUlangTotal()" /></td>
+          <td><input type="number" class="doc-input text-center item-qty" value="${qtyVal}" oninput="hitungRowTotal(this)" /></td>
+          <td><input type="number" class="doc-input text-right item-harga" value="${parseAngka(item.harga || 0)}" oninput="hitungRowTotal(this)" /></td>
+          <td><input type="text" class="doc-input text-right item-total" value="${formatRupiah(item.total || 0)}" onblur="this.value=formatRupiah(this.value); hitungUlangTotal();" oninput="hitungUlangTotal()" /></td>
           <td class="no-outer-right"><textarea class="doc-textarea item-ket" rows="1">${escapeHtml(item.ket || '')}</textarea></td>
           <td class="col-action text-center no-outer-right"><button type="button" class="del-btn" onclick="hapusRow(this)">&times;</button></td>
         </tr>
@@ -734,7 +636,8 @@
     function hitungUlangTotal() {
       let grand = 0;
       document.querySelectorAll('#materialTbody tr').forEach(tr => {
-        grand += parseAngka(tr.querySelector('.item-total').value);
+        const totalEl = tr.querySelector('.item-total');
+        if (totalEl) grand += parseAngka(totalEl.value);
       });
       document.getElementById('grandTotalCell').textContent = formatRupiah(grand);
     }
@@ -810,17 +713,13 @@
               items: payload.Detail_Item
             })
           });
-          alert(isUpdate
-            ? 'Perubahan berhasil dikirim untuk memperbarui baris lama di Google Sheets!'
-            : 'Data baru berhasil disimpan & dikirim ke Google Sheets!');
+          alert(isUpdate ? 'Perubahan berhasil dikirim untuk memperbarui baris lama di Google Sheets!' : 'Data baru berhasil disimpan & dikirim ke Google Sheets!');
           setEditMode(null, null, '');
         } catch (err) {
           alert('Tersimpan lokal, tetapi gagal mengirim ke Google Sheets: ' + err.message);
         }
       } else {
-        alert(isUpdate
-          ? 'Baris rekap lokal berhasil diperbarui!'
-          : 'Data berhasil disimpan ke rekap lokal.');
+        alert(isUpdate ? 'Baris rekap lokal berhasil diperbarui!' : 'Data berhasil disimpan ke rekap lokal.');
         setEditMode(null, null, '');
       }
       renderTabelRekap(rekapCache);
@@ -840,9 +739,7 @@
           <td>${escapeHtml(row.Disusun_Oleh || '')}</td>
           <td>${escapeHtml(row.Status_Dokumen || '-')}</td>
           <td class="text-right">${formatRupiah(row.Total_Keseluruhan)}</td>
-          <td>
-            <button type="button" class="btn btn-primary" style="padding:3px 7px;font-size:11px;" onclick="muatKeForm(${idx})">Muat ke Form</button>
-          </td>
+          <td><button type="button" class="btn btn-primary" style="padding:3px 7px;font-size:11px;" onclick="muatKeForm(${idx})">Muat ke Form</button></td>
         </tr>
       `).join('');
     }
@@ -923,8 +820,7 @@
       rekapCache.forEach(r => {
         lines.push(headers.map(h => '"' + String(r[h] ?? '').replace(/"/g, '""') + '"').join(','));
       });
-      downloadBlob(lines.join('
-'), 'rekap_approval_material.csv', 'text/csv;charset=utf-8;');
+      downloadBlob(lines.join('\n'), 'rekap_approval_material.csv', 'text/csv;charset=utf-8;');
     }
 
     function exportExcel() {
