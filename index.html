@@ -463,7 +463,7 @@
       <h3 style="font-size:15px; margin-bottom:10px;">Pengaturan Google Sheets &amp; Logo</h3>
       <div class="config-box">
         <strong>1. URL Web App Google Apps Script (/exec)</strong>
-        <input type="text" id="webAppUrlInput" placeholder="https://script.google.com/macros/s/AKfycbxAAwYMjzodZtP_S42HnxSqpyxwpzLKcmFzmTDo6ih6fts7kdJHvg5ulRuyEu5F4mz7/exec" />
+        <input type="text" id="webAppUrlInput" value="https://script.google.com/macros/s/AKfycbxAAwYMjzodZtP_S42HnxSqpyxwpzLKcmFzmTDo6ih6fts7kdJHvg5ulRuyEu5F4mz7/exec" placeholder="https://script.google.com/macros/s/AKfycb.../exec" />
         <button type="button" class="btn btn-primary" onclick="simpanWebAppUrl()">Simpan URL</button>
       </div>
       <div class="config-box">
@@ -495,6 +495,7 @@
     const STORAGE_KEY_URL = 'mayora_sheets_webapp_url';
     const STORAGE_KEY_LOGO_KIRI = 'mayora_logo_kiri_b64';
     const STORAGE_KEY_LOGO_KANAN = 'mayora_logo_kanan_b64';
+    const DEFAULT_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxAAwYMjzodZtP_S42HnxSqpyxwpzLKcmFzmTDo6ih6fts7kdJHvg5ulRuyEu5F4mz7/exec';
 
     const DEFAULT_ITEMS = [
       { material: 'PIPA REFFRIGERANT Dia. 1/2", 1/4"', spec: 'RIIFO/MULTILAYER SET ISULASI', status: 'READY', sat: 'Mtr', boq: 40, qty: 40, harga: 123561, total: 4942440, ket: '' },
@@ -705,7 +706,7 @@
       }
       localStorage.setItem(STORAGE_KEY_REKAP, JSON.stringify(rekapCache));
 
-      const url = localStorage.getItem(STORAGE_KEY_URL) || '';
+      const url = localStorage.getItem(STORAGE_KEY_URL) || DEFAULT_WEB_APP_URL;
       if (url) {
         try {
           await fetch(url, {
@@ -783,7 +784,7 @@
     }
 
     async function tarikRekapDariSheets(showAlert) {
-      const url = localStorage.getItem(STORAGE_KEY_URL) || '';
+      const url = localStorage.getItem(STORAGE_KEY_URL) || DEFAULT_WEB_APP_URL;
       const badge = document.getElementById('syncStatus');
       if (!url) {
         badge.textContent = 'Mode Lokal (URL Sheets belum diisi)';
@@ -852,7 +853,8 @@
     }
 
     function simpanWebAppUrl() {
-      const val = document.getElementById('webAppUrlInput').value.trim();
+      const val = document.getElementById('webAppUrlInput').value.trim() || DEFAULT_WEB_APP_URL;
+      document.getElementById('webAppUrlInput').value = val;
       localStorage.setItem(STORAGE_KEY_URL, val);
       alert('URL Google Apps Script disimpan!');
       tarikRekapDariSheets(false);
@@ -917,7 +919,7 @@
         if (!ln.startsWith('data:')) document.getElementById('logoKananPathInput').value = ln;
       }
 
-      const savedUrl = localStorage.getItem(STORAGE_KEY_URL) || '';
+      const savedUrl = localStorage.getItem(STORAGE_KEY_URL) || DEFAULT_WEB_APP_URL;
       document.getElementById('webAppUrlInput').value = savedUrl;
 
       const savedRekap = localStorage.getItem(STORAGE_KEY_REKAP);
